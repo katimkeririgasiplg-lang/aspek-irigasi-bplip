@@ -1,0 +1,3466 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Dashboard monitoring kegiatan irigasi pertanian BPLIP Palembang." />
+  <meta name="theme-color" content="#1257eb" />
+  <title>ASPEK IRIGASI BPLIP PALEMBANG - Dashboard Monitoring</title>
+  <!-- Bootstrap 5 & Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <!-- DataTables -->
+  <link href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+  <!-- Leaflet -->
+  <link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet">
+  <style>
+:root {
+  --primary-green: #1257eb;
+  --secondary-green: #075dd6;
+  --accent-green: #30b1e9;
+  --light-green: #e8f5e9;
+  --soft-green: #c8e6c9;
+  --bg-light: #f4f6f5;
+  --card-bg: #ffffff;
+  --text-dark: #1f2937;
+  --text-muted: #6b7280;
+  --border-color: #e5e7eb;
+  --sidebar-width: 265px;
+}
+
+* { box-sizing: border-box; }
+body {
+  font-family: 'Inter', 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--bg-light);
+  color: var(--text-dark);
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+}
+
+/* Sidebar */
+.sidebar {
+  width: var(--sidebar-width);
+  background: linear-gradient(180deg, #0202f5 0%, #2163f3 100%);
+  color: #fff;
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1040;
+  transition: transform 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 2px 0 10px rgba(0,0,0,0.08);
+}
+
+.sidebar-brand {
+  padding: 1.15rem 1.25rem;
+  border-bottom: 1px solid rgba(255,255,255,0.12);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.brand-icon {
+  width: 40px;
+  height: 40px;
+  background: rgba(255,255,255,0.16);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  color: #a5d6d3;
+  flex-shrink: 0;
+}
+
+.sidebar-nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.75rem 0.65rem;
+}
+
+.nav-section-label {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #a5d6a7;
+  padding: 0.6rem 0.85rem 0.25rem;
+  font-weight: 600;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.62rem 0.9rem;
+  color: rgba(255,255,255,0.85);
+  text-decoration: none;
+  border-radius: 8px;
+  margin-bottom: 0.2rem;
+  font-size: 0.88rem;
+  font-weight: 500;
+  transition: all 0.2s;
+  cursor: pointer;
+}
+
+.sidebar-link:hover {
+  background: rgba(255,255,255,0.12);
+  color: #fff;
+}
+
+.sidebar-link.active {
+  background: #ffffff;
+  color: var(--primary-green);
+  font-weight: 600;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+}
+
+.sidebar-link i {
+  font-size: 1.05rem;
+  width: 20px;
+  text-align: center;
+}
+
+/* Main Content */
+.main-wrapper {
+  margin-left: var(--sidebar-width);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  transition: margin-left 0.3s ease;
+}
+
+.top-header {
+  background: #ffffff;
+  border-bottom: 1px solid var(--border-color);
+  padding: 0.85rem 1.5rem;
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+}
+
+.header-meta-bar {
+  background: var(--light-green);
+  border-bottom: 1px solid var(--soft-green);
+  padding: 0.45rem 1.5rem;
+  font-size: 0.8rem;
+  color: var(--primary-green);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.meta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: #fff;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid var(--soft-green);
+  font-weight: 500;
+}
+
+.content-body {
+  padding: 1.5rem;
+  flex: 1;
+}
+
+/* Cards */
+.stat-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 1.1rem 1.2rem;
+  height: 100%;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  border-left: 4px solid var(--secondary-green);
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0,0,0,0.06);
+}
+
+.stat-label {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.stat-value {
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--text-dark);
+  margin-top: 0.25rem;
+}
+
+.stat-sub {
+  font-size: 0.75rem;
+  color: var(--secondary-green);
+  margin-top: 0.2rem;
+}
+
+.panel-card {
+  background: #fff;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 1.25rem;
+  margin-bottom: 1.25rem;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+}
+
+.panel-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--primary-green);
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+/* Dropzone */
+.dropzone-area {
+  border: 2px dashed var(--accent-green);
+  background: var(--light-green);
+  border-radius: 12px;
+  padding: 2.2rem 1.5rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.dropzone-area.dragover {
+  background: var(--soft-green);
+  border-color: var(--primary-green);
+}
+
+/* Hierarchy Tree */
+.tree-node {
+  border-left: 2px solid var(--soft-green);
+  padding-left: 1rem;
+  margin-left: 0.5rem;
+  margin-top: 0.4rem;
+}
+
+.tree-header {
+  background: #f9fafb;
+  border: 1px solid var(--border-color);
+  padding: 0.55rem 0.85rem;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.tree-header:hover {
+  background: var(--light-green);
+}
+
+/* Map */
+#irrigationMap {
+  height: 630px;
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  z-index: 1;
+}
+
+/* Empty State */
+.empty-state-box {
+  text-align: center;
+  padding: 3rem 1.5rem;
+  background: #fff;
+  border: 1px dashed #cbd5e1;
+  border-radius: 12px;
+}
+
+/* Loading Overlay */
+#loadingOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(255,255,255,0.82);
+  z-index: 2000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+
+/* Responsive */
+@media (max-width: 991.98px) {
+  .sidebar {
+    transform: translateX(-100%);
+  }
+  .sidebar.open {
+    transform: translateX(0);
+  }
+  .main-wrapper {
+    margin-left: 0;
+  }
+  .sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 1035;
+    display: none;
+  }
+  .sidebar-backdrop.show {
+    display: block;
+  }
+}
+
+@media print {
+  .sidebar, .top-header, .header-meta-bar, .no-print {
+    display: none !important;
+  }
+  .main-wrapper {
+    margin-left: 0 !important;
+  }
+  .panel-card {
+    box-shadow: none;
+    border: 1px solid #ccc;
+  }
+}
+
+</style>
+</head>
+<body>
+  <!-- Loading Overlay -->
+  <div id="loadingOverlay">
+    <div class="spinner-border text-success mb-2" style="width: 3rem; height: 3rem;" role="status"></div>
+    <div id="loadingText" class="fw-semibold text-success">Memproses data...</div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastContainer" class="position-fixed bottom-0 end-0 p-3" style="z-index: 2100;"></div>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+  <!-- Sidebar Navigation -->
+  <aside id="sidebarMenu" class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon"><i class="bi bi-droplet-half"></i></div>
+      <div>
+        <div class="fw-bold lh-sm" style="font-size:0.92rem;">ASPEK IRIGASI</div>
+        <div class="small text-warning fw-semibold" style="font-size:0.75rem;">BPLIP PALEMBANG</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Monitoring & Analisis</div>
+      <a class="sidebar-link active" data-section="sec-dashboard"><i class="bi bi-speedometer2"></i> Dashboard Utama</a>
+      <a class="sidebar-link" data-section="sec-data"><i class="bi bi-table"></i> Data Kegiatan</a>
+      <a class="sidebar-link" data-section="sec-peta"><i class="bi bi-geo-alt"></i> Peta dan Hierarki</a>
+      <a class="sidebar-link" data-section="sec-progres"><i class="bi bi-graph-up-arrow"></i> Progres dan Nilai</a>
+      <a class="sidebar-link" data-section="sec-rekap"><i class="bi bi-grid-3x3-gap"></i> Rekapitulasi</a>
+
+      <div class="nav-section-label">Pengawasan & Output</div>
+      <a class="sidebar-link" data-section="sec-kualitas"><i class="bi bi-shield-check"></i> Kualitas Data</a>
+      <a class="sidebar-link" data-section="sec-dokumentasi"><i class="bi bi-images"></i> Dokumentasi</a>
+      <a class="sidebar-link" data-section="sec-laporan"><i class="bi bi-file-earmark-text"></i> Laporan</a>
+
+      <div class="nav-section-label">Manajemen Data</div>
+      <a class="sidebar-link role-admin-only" data-section="sec-import"><i class="bi bi-file-earmark-excel"></i> Import & Update Excel</a>
+      <a class="sidebar-link" data-section="sec-input-progres"><i class="bi bi-pencil-square"></i> Input Progres</a>
+      <a class="sidebar-link" data-section="sec-riwayat"><i class="bi bi-clock-history"></i> Riwayat Update</a>
+      <a class="sidebar-link" data-section="sec-pengaturan"><i class="bi bi-gear"></i> Pengaturan</a>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main-wrapper">
+    <!-- Top Header -->
+    <header class="top-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <div class="d-flex align-items-center gap-2">
+        <button id="mobileMenuBtn" class="btn btn-outline-success btn-sm d-lg-none"><i class="bi bi-list fs-5"></i></button>
+        <div>
+          <h1 class="h5 mb-0 fw-bold text-success">ASPEK IRIGASI BPLIP PALEMBANG</h1>
+          <small class="text-muted">Sistem Monitoring Kegiatan Irigasi Pertanian</small>
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <div class="input-group input-group-sm" style="width: auto;">
+          <span class="input-group-text bg-light fw-semibold">TA Aktif</span>
+          <select id="headerYearSelect" class="form-select form-select-sm"></select>
+        </div>
+        <span class="badge bg-success py-2 px-3"><i class="bi bi-person-badge me-1"></i> <span id="currentRoleBadge">ADMIN</span></span>
+        <button class="btn btn-success btn-sm role-admin-only" onclick="App.switchSection('sec-import')">
+          <i class="bi bi-upload me-1"></i> Unggah Excel
+        </button>
+      </div>
+    </header>
+
+    <!-- Metadata Status Bar -->
+    <div class="header-meta-bar">
+      <div class="d-flex flex-wrap gap-2">
+        <span class="meta-pill"><i class="bi bi-file-earmark-spreadsheet"></i> File: <strong id="metaFileName">Belum ada file Excel diunggah</strong></span>
+        <span class="meta-pill"><i class="bi bi-clock"></i> Pembaruan: <strong id="metaLastUpdated">-</strong></span>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <span class="meta-pill"><i class="bi bi-database-check"></i> Status: <strong id="metaSourceStatus">Menunggu Unggahan Excel</strong></span>
+        <span class="meta-pill"><i class="bi bi-list-ol"></i> Ditampilkan: <strong id="metaDisplayedCount">0 / 0 baris</strong></span>
+      </div>
+    </div>
+
+    <main class="content-body">
+      <!-- Empty Banner -->
+      <div id="emptyDashboardBanner" class="alert alert-success d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+          <strong><i class="bi bi-info-circle-fill me-1"></i> Belum Ada Sumber Data Excel Aktif.</strong>
+          Silakan unggah file Excel (<code>.xlsx</code> / <code>.xls</code>) melalui menu <strong>Import & Update Excel</strong> untuk menampilkan seluruh statistik, tabel, grafik, peta, dan laporan.
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-sm btn-outline-success" onclick="ExcelImporter.generateTemplateWorkbook()"><i class="bi bi-download me-1"></i> Unduh Template Excel</button>
+          <button class="btn btn-sm btn-success role-admin-only" onclick="App.switchSection('sec-import')"><i class="bi bi-upload me-1"></i> Import Excel Sekarang</button>
+        </div>
+      </div>
+
+      <!-- SECTION 1: DASHBOARD UTAMA -->
+      <section id="sec-dashboard" class="content-section">
+        <div class="panel-card py-2 px-3 mb-3">
+          <!-- Filter Bar (dash) -->
+          <div class="row g-2 mb-3 align-items-center">
+            <div class="col-6 col-md-2"><select id="filterTahun_dash" class="form-select form-select-sm sync-filter-tahun" data-filter-key="tahun"></select></div>
+            <div class="col-6 col-md-2"><select id="filterJenis_dash" class="form-select form-select-sm sync-filter-jenis" data-filter-key="jenis"></select></div>
+            <div class="col-6 col-md-2"><select id="filterProvinsi_dash" class="form-select form-select-sm sync-filter-provinsi" data-filter-key="provinsi"></select></div>
+            <div class="col-6 col-md-2"><select id="filterKabupaten_dash" class="form-select form-select-sm sync-filter-kabupaten" data-filter-key="kabupaten"></select></div>
+            <div class="col-6 col-md-2"><select id="filterKecamatan_dash" class="form-select form-select-sm sync-filter-kecamatan" data-filter-key="kecamatan"></select></div>
+            <div class="col-6 col-md-2 d-flex gap-1">
+              <select id="filterDesa_dash" class="form-select form-select-sm sync-filter-desa" data-filter-key="desa"></select>
+              <button type="button" class="btn btn-sm btn-outline-secondary btn-reset-all-filters" title="Reset Semua Filter"><i class="bi bi-arrow-clockwise"></i></button>
+            </div>
+          </div>
+        </div>
+        <div class="row g-3 mb-4" id="kpiCardsGrid"></div>
+
+        <div class="row g-3">
+          <div class="col-lg-4">
+            <div class="panel-card h-100">
+              <div class="panel-title"><span>Kegiatan Berdasarkan Jenis</span></div>
+              <div style="height:260px;"><canvas id="chartJenis"></canvas></div>
+            </div>
+          </div>
+          <div class="col-lg-8">
+            <div class="panel-card h-100">
+              <div class="panel-title"><span>Kegiatan Berdasarkan Kabupaten/Kota</span></div>
+              <div style="height:260px;"><canvas id="chartKabupaten"></canvas></div>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="panel-card h-100">
+              <div class="panel-title"><span>Kegiatan Berdasarkan Status</span></div>
+              <div style="height:260px;"><canvas id="chartStatus"></canvas></div>
+            </div>
+          </div>
+          <div class="col-lg-8">
+            <div class="panel-card h-100">
+              <div class="panel-title"><span>Perbandingan Target & Realisasi Fisik</span></div>
+              <div style="height:260px;"><canvas id="chartTargetRealisasi"></canvas></div>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="panel-card h-100">
+              <div class="panel-title"><span>Distribusi Capaian Progres Kegiatan</span></div>
+              <div style="height:250px;"><canvas id="chartProgres"></canvas></div>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="panel-card h-100">
+              <div class="panel-title"><span>Perbandingan Nilai Anggaran & Realisasi Anggaran</span></div>
+              <div id="chartAnggaranEmpty" class="text-muted small text-center py-5" style="display:none;">Kolom nilai anggaran dan realisasi anggaran belum tersedia atau bernilai kosong pada file Excel aktif.</div>
+              <div style="height:250px;"><canvas id="chartAnggaran"></canvas></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: DATA KEGIATAN -->
+      <section id="sec-data" class="content-section d-none">
+        <div class="panel-card">
+          <div class="panel-title flex-wrap">
+            <span><i class="bi bi-table me-1"></i> Tabel Seluruh Data Kegiatan (Dinamis Sesuai Kolom Excel)</span>
+            <div class="d-flex gap-2">
+              <button id="btnExportDataExcel" class="btn btn-sm btn-outline-success"><i class="bi bi-file-earmark-excel me-1"></i> Ekspor Excel</button>
+              <button id="btnExportDataPDF" class="btn btn-sm btn-outline-danger"><i class="bi bi-file-earmark-pdf me-1"></i> Ekspor PDF</button>
+            </div>
+          </div>
+
+          <!-- Filter Bar -->
+          <div class="row g-2 mb-3">
+            <div class="col-6 col-md-2"><select id="filterTahun" class="form-select form-select-sm"></select></div>
+            <div class="col-6 col-md-2"><select id="filterJenis" class="form-select form-select-sm"></select></div>
+            <div class="col-6 col-md-2"><select id="filterProvinsi" class="form-select form-select-sm"></select></div>
+            <div class="col-6 col-md-2"><select id="filterKabupaten" class="form-select form-select-sm"></select></div>
+            <div class="col-6 col-md-2"><select id="filterKecamatan" class="form-select form-select-sm"></select></div>
+            <div class="col-6 col-md-2 d-flex gap-1">
+              <select id="filterDesa" class="form-select form-select-sm"></select>
+              <button id="btnResetFilters" class="btn btn-sm btn-outline-secondary" title="Reset Filter"><i class="bi bi-arrow-clockwise"></i></button>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table id="mainDataTable" class="table table-striped table-bordered table-hover table-sm w-100 small">
+              <thead></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: PETA DAN HIERARKI -->
+      <section id="sec-peta" class="content-section d-none">
+        <div class="panel-card">
+          <div class="panel-title"><span><i class="bi bi-geo-alt-fill me-1"></i> Peta Persebaran Lokasi Kegiatan</span></div>
+                    <!-- Filter Bar (peta) -->
+          <div class="row g-2 mb-3 align-items-center">
+            <div class="col-6 col-md-2"><select id="filterTahun_peta" class="form-select form-select-sm sync-filter-tahun" data-filter-key="tahun"></select></div>
+            <div class="col-6 col-md-2"><select id="filterJenis_peta" class="form-select form-select-sm sync-filter-jenis" data-filter-key="jenis"></select></div>
+            <div class="col-6 col-md-2"><select id="filterProvinsi_peta" class="form-select form-select-sm sync-filter-provinsi" data-filter-key="provinsi"></select></div>
+            <div class="col-6 col-md-2"><select id="filterKabupaten_peta" class="form-select form-select-sm sync-filter-kabupaten" data-filter-key="kabupaten"></select></div>
+            <div class="col-6 col-md-2"><select id="filterKecamatan_peta" class="form-select form-select-sm sync-filter-kecamatan" data-filter-key="kecamatan"></select></div>
+            <div class="col-6 col-md-2 d-flex gap-1">
+              <select id="filterDesa_peta" class="form-select form-select-sm sync-filter-desa" data-filter-key="desa"></select>
+              <button type="button" class="btn btn-sm btn-outline-secondary btn-reset-all-filters" title="Reset Semua Filter"><i class="bi bi-arrow-clockwise"></i></button>
+            </div>
+          </div>
+          <div id="mapCoordAlert" class="alert alert-secondary py-2 px-3 small mb-2">Memuat status koordinat...</div>
+          <div id="irrigationMap"></div>
+        </div>
+        <div class="panel-card">
+          <div class="panel-title"><span><i class="bi bi-diagram-3-fill me-1"></i> Hierarki Wilayah (Provinsi → Kab/Kota → Kecamatan → Desa → Poktan → Kegiatan)</span></div>
+          <div id="hierarchyContainer"></div>
+        </div>
+      </section>
+
+      <!-- SECTION 4: PROGRES DAN NILAI -->
+      <section id="sec-progres" class="content-section d-none">
+        <div class="panel-card">
+          <div class="panel-title"><span><i class="bi bi-graph-up-arrow me-1"></i> Monitoring Progres Fisik & Nilai Anggaran</span></div>
+                    <!-- Filter Bar (progres) -->
+          <div class="row g-2 mb-3 align-items-center">
+            <div class="col-6 col-md-2"><select id="filterTahun_progres" class="form-select form-select-sm sync-filter-tahun" data-filter-key="tahun"></select></div>
+            <div class="col-6 col-md-2"><select id="filterJenis_progres" class="form-select form-select-sm sync-filter-jenis" data-filter-key="jenis"></select></div>
+            <div class="col-6 col-md-2"><select id="filterProvinsi_progres" class="form-select form-select-sm sync-filter-provinsi" data-filter-key="provinsi"></select></div>
+            <div class="col-6 col-md-2"><select id="filterKabupaten_progres" class="form-select form-select-sm sync-filter-kabupaten" data-filter-key="kabupaten"></select></div>
+            <div class="col-6 col-md-2"><select id="filterKecamatan_progres" class="form-select form-select-sm sync-filter-kecamatan" data-filter-key="kecamatan"></select></div>
+            <div class="col-6 col-md-2 d-flex gap-1">
+              <select id="filterDesa_progres" class="form-select form-select-sm sync-filter-desa" data-filter-key="desa"></select>
+              <button type="button" class="btn btn-sm btn-outline-secondary btn-reset-all-filters" title="Reset Semua Filter"><i class="bi bi-arrow-clockwise"></i></button>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-bordered table-hover table-sm small align-middle">
+              <thead class="table-success">
+                <tr>
+                  <th>Kode</th>
+                  <th>Nama Kegiatan</th>
+                  <th>Jenis</th>
+                  <th class="text-end">Target</th>
+                  <th class="text-end">Serapan Alokasi</th>
+                  <th class="text-end">% Serapan Alokasi</th>
+                  <th class="text-end">Sisa Target</th>
+                  <th class="text-end">Progres Fisik (%)</th>
+                  <th class="text-end">Nilai Anggaran</th>
+                  <th class="text-end">Realisasi Anggaran</th>
+                  <th class="text-end">% Anggaran</th>
+                  <th class="text-end">Sisa Anggaran</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="progresTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 5: REKAPITULASI -->
+      <section id="sec-rekap" class="content-section d-none">
+        <div class="panel-card">
+          <div class="panel-title flex-wrap">
+            <span><i class="bi bi-grid-3x3-gap-fill me-1"></i> Rekapitulasi Otomatis Berdasarkan Dimensi</span>
+            <select id="rekapGroupSelect" class="form-select form-select-sm" style="width:auto;">
+              <option value="jenis_kegiatan">Berdasarkan Jenis Kegiatan</option>
+              <option value="provinsi">Berdasarkan Provinsi</option>
+              <option value="kabupaten_kota">Berdasarkan Kabupaten/Kota</option>
+              <option value="kecamatan">Berdasarkan Kecamatan</option>
+              <option value="desa">Berdasarkan Desa</option>
+              <option value="tahun_anggaran">Berdasarkan Tahun Anggaran</option>
+              <option value="kelompok_tani">Berdasarkan Kelompok Tani</option>
+              <option value="status_kegiatan">Berdasarkan Status Kegiatan</option>
+            </select>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-bordered table-striped table-sm small">
+              <thead class="table-success">
+                <tr>
+                  <th>Kategori / Wilayah</th>
+                  <th class="text-end">Jml Kegiatan</th>
+                  <th class="text-end">Jml Lokasi</th>
+                  <th class="text-end">Jml Poktan</th>
+                  <th class="text-end">Total Target</th>
+                  <th class="text-end">Total Serapan Alokasi</th>
+                  <th class="text-end">% Serapan Alokasi</th>
+                  <th class="text-end">Total Anggaran</th>
+                  <th class="text-end">Realisasi Anggaran</th>
+                  <th class="text-end">% Anggaran / Fisik</th>
+                </tr>
+              </thead>
+              <tbody id="rekapTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 6: KUALITAS DATA -->
+      <section id="sec-kualitas" class="content-section d-none">
+        <div class="row g-3 mb-3">
+          <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-label">Data Valid</div><div class="stat-value text-success" id="dqValidCount">0</div></div></div>
+          <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-label">Data Tidak Lengkap</div><div class="stat-value text-warning" id="dqIncompleteCount">0</div></div></div>
+          <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-label">Data Bermasalah</div><div class="stat-value text-danger" id="dqInvalidCount">0</div></div></div>
+          <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-label">Kelengkapan Data</div><div class="stat-value text-primary" id="dqCompletenessPct">0%</div></div></div>
+        </div>
+        <div class="panel-card">
+          <div class="panel-title">
+            <span><i class="bi bi-exclamation-diamond me-1"></i> Daftar Baris Perlu Perbaikan (Data Asli Tidak Diubah Otomatis)</span>
+            <button id="btnExportDQExcel" class="btn btn-sm btn-outline-danger"><i class="bi bi-download me-1"></i> Unduh Daftar Kesalahan (Excel)</button>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-sm table-bordered small">
+              <thead class="table-light">
+                <tr><th>Baris Excel</th><th>Kode Kegiatan</th><th>Nama Kegiatan</th><th>Kabupaten/Kota</th><th>Detail Masalah</th></tr>
+              </thead>
+              <tbody id="dqIssuesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 7: DOKUMENTASI -->
+      <section id="sec-dokumentasi" class="content-section d-none">
+        <div class="panel-card">
+          <div class="panel-title"><span><i class="bi bi-images me-1"></i> Dokumentasi Kegiatan Lapangan</span></div>
+          <div class="row g-3" id="dokumentasiGrid"></div>
+        </div>
+      </section>
+
+      <!-- SECTION 8: LAPORAN -->
+      <section id="sec-laporan" class="content-section d-none">
+        <div class="panel-card">
+          <div class="panel-title flex-wrap no-print">
+            <span><i class="bi bi-file-earmark-ruled me-1"></i> Generator Laporan Data Aktual</span>
+            <div class="d-flex flex-wrap gap-2">
+              <select id="reportTypeSelect" class="form-select form-select-sm" style="width:auto;">
+                <option value="ALL">1. Laporan Seluruh Kegiatan</option>
+                <option value="BY_JENIS">2. Laporan Berdasarkan Jenis Kegiatan</option>
+                <option value="BY_KABUPATEN">3. Laporan Berdasarkan Kabupaten/Kota</option>
+                <option value="BY_KECAMATAN">4. Laporan Berdasarkan Kecamatan</option>
+                <option value="BY_DESA">5. Laporan Berdasarkan Desa</option>
+                <option value="BY_TAHUN">6. Laporan Berdasarkan Tahun Anggaran</option>
+                <option value="TARGET_REALISASI">7. Laporan Target dan Realisasi</option>
+                <option value="PROGRES_KEGIATAN">8. Laporan Progres Kegiatan</option>
+                <option value="PROGRES_FISIK">9. Laporan Progres Kegiatan Fisik</option>
+                <option value="ANGGARAN">10. Laporan Nilai & Realisasi Anggaran</option>
+                <option value="KUALITAS_DATA">11. Laporan Kualitas Data</option>
+                <option value="REKAP_NILAI">12. Laporan Rekapitulasi Nilai</option>
+              </select>
+              <button onclick="window.print()" class="btn btn-sm btn-outline-secondary"><i class="bi bi-printer me-1"></i> Cetak</button>
+              <button id="btnReportPDF" class="btn btn-sm btn-danger"><i class="bi bi-file-pdf me-1"></i> Unduh PDF</button>
+              <button id="btnReportExcel" class="btn btn-sm btn-success"><i class="bi bi-file-excel me-1"></i> Unduh Excel</button>
+            </div>
+          </div>
+
+          <h6 id="reportPreviewTitle" class="fw-bold text-success mb-2">Pratinjau Laporan</h6>
+          <div class="table-responsive">
+            <table class="table table-bordered table-sm small">
+              <thead id="reportPreviewHead" class="table-success"></thead>
+              <tbody id="reportPreviewBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 9: IMPORT DAN UPDATE DATA EXCEL -->
+      <section id="sec-import" class="content-section d-none">
+        <div class="panel-card">
+          <div class="panel-title flex-wrap">
+            <span><i class="bi bi-file-earmark-excel-fill me-1"></i> IMPORT DAN UPDATE DATA EXCEL</span>
+            <button id="btnDownloadTemplate" class="btn btn-sm btn-outline-success"><i class="bi bi-download me-1"></i> Unduh Template Kolom Excel</button>
+          </div>
+
+          <!-- Status File Aktif -->
+          <div class="row g-2 mb-3 small">
+            <div class="col-md-4"><div class="p-2 border rounded bg-light">File Aktif: <strong id="impStatFileName">-</strong></div></div>
+            <div class="col-md-4"><div class="p-2 border rounded bg-light">Waktu Unggah: <strong id="impStatUploadTime">-</strong></div></div>
+            <div class="col-md-4"><div class="p-2 border rounded bg-light">Status: <strong id="impStatStatus" class="text-success">-</strong></div></div>
+            <div class="col-3"><div class="p-2 border rounded text-center">Sheet: <strong id="impStatSheetCount">0</strong></div></div>
+            <div class="col-3"><div class="p-2 border rounded text-center">Total Baris: <strong id="impStatTotalRows">0</strong></div></div>
+            <div class="col-3"><div class="p-2 border rounded text-center">Valid: <strong id="impStatValidRows" class="text-success">0</strong></div></div>
+            <div class="col-3"><div class="p-2 border rounded text-center">Bermasalah: <strong id="impStatInvalidRows" class="text-danger">0</strong></div></div>
+          </div>
+
+          <!-- Drag & Drop Zone -->
+          <div id="excelDropzone" class="dropzone-area mb-3">
+            <i class="bi bi-cloud-arrow-up-fill text-success" style="font-size:2.5rem;"></i>
+            <h6 class="fw-bold mt-2 mb-1">Seret & Lepas File Excel di Sini, atau Klik untuk Memilih File</h6>
+            <p class="text-muted small mb-0">Mendukung format <strong>.xlsx</strong> dan <strong>.xls</strong>. Seluruh sheet relevan akan diproses otomatis.</p>
+            <input type="file" id="excelFileInput" accept=".xlsx,.xls" class="d-none" />
+          </div>
+
+          <!-- Preview, Column Mapping & Update Method Panel -->
+          <div id="excelPreviewPanel" class="d-none border rounded p-3 bg-light">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+              <div>
+                <h6 class="fw-bold text-success mb-0">Pratinjau & Validasi Sebelum Pembaruan</h6>
+                <small class="text-muted">File: <strong id="previewFileName"></strong> (<span id="previewFileSize"></span>) | Waktu: <span id="previewUploadDate"></span> | Jumlah Sheet: <span id="previewSheetCount"></span></small>
+              </div>
+              <div class="d-flex align-items-center gap-2">
+                <label class="small fw-semibold">Pilih Sheet:</label>
+                <select id="importSheetSelect" class="form-select form-select-sm" style="width:auto;"></select>
+              </div>
+            </div>
+
+            <!-- Ringkasan Hasil Validasi -->
+            <div class="row g-2 mb-3 small text-center">
+              <div class="col-4 col-md-2"><div class="p-2 bg-white border rounded">Baris: <strong id="prevRowCount">0</strong></div></div>
+              <div class="col-4 col-md-2"><div class="p-2 bg-white border rounded">Kolom: <strong id="prevColCount">0</strong></div></div>
+              <div class="col-4 col-md-2"><div class="p-2 bg-white border rounded text-primary">Baru: <strong id="prevNewCount">0</strong></div></div>
+              <div class="col-4 col-md-2"><div class="p-2 bg-white border rounded text-warning">Berubah: <strong id="prevChangedCount">0</strong></div></div>
+              <div class="col-4 col-md-2"><div class="p-2 bg-white border rounded text-danger">Duplikat: <strong id="prevDuplicateCount">0</strong></div></div>
+              <div class="col-4 col-md-2"><div class="p-2 bg-white border rounded text-danger">Bermasalah: <strong id="prevInvalidCount">0</strong></div></div>
+              <span id="prevUnchangedCount" class="d-none">0</span>
+            </div>
+
+            <div id="previewValidationAlerts" class="mb-3"></div>
+
+            <!-- Pemetaan Kolom Dinamis -->
+            <div class="accordion mb-3" id="mappingAccordion">
+              <div class="accordion-item">
+                <h2 class="accordion-header">
+                  <button class="accordion-button collapsed py-2 small fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseMapping">
+                    <i class="bi bi-sliders me-2"></i> Pemetaan Kolom Excel Otomatis (Klik untuk Menyesuaikan Jika Nama Kolom Berubah)
+                  </button>
+                </h2>
+                <div id="collapseMapping" class="accordion-collapse collapse">
+                  <div class="accordion-body">
+                    <div class="row g-2" id="columnMappingGrid"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sample Data Table -->
+            <div class="mb-3">
+              <div class="small fw-bold mb-1">Contoh Isi Data (10 Baris Pertama):</div>
+              <div class="table-responsive bg-white border rounded" style="max-height:240px;">
+                <table class="table table-sm table-bordered small mb-0">
+                  <thead id="previewSampleHead" class="table-light"></thead>
+                  <tbody id="previewSampleBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Pilihan Metode Update -->
+            <div class="bg-white border rounded p-3 mb-3">
+              <div class="fw-bold small text-success mb-2">Pilih Metode Update Data:</div>
+              <div class="form-check mb-1">
+                <input class="form-check-input" type="radio" name="updateStrategy" id="stratReplace" value="REPLACE" checked>
+                <label class="form-check-label small" for="stratReplace"><strong>1. GANTI SELURUH DATA</strong> — Data dashboard diperbarui berdasarkan keseluruhan isi Excel terbaru.</label>
+              </div>
+              <div class="form-check mb-1">
+                <input class="form-check-input" type="radio" name="updateStrategy" id="stratAppend" value="APPEND_NEW">
+                <label class="form-check-label small" for="stratAppend"><strong>2. TAMBAHKAN DATA BARU</strong> — Menambahkan data dengan Kode Kegiatan baru tanpa menghapus data sebelumnya.</label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="updateStrategy" id="stratUpsert" value="UPSERT_CHANGED">
+                <label class="form-check-label small" for="stratUpsert"><strong>3. PERBARUI DATA YANG BERUBAH</strong> — Mencocokkan berdasarkan Kode Kegiatan, memperbarui data berubah, dan menambah data baru.</label>
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2">
+              <button id="btnCancelPreview" class="btn btn-outline-secondary btn-sm">Batalkan</button>
+              <button id="btnOpenConfirmUpdate" class="btn btn-success btn-sm"><i class="bi bi-check2-circle me-1"></i> Lanjutkan ke Konfirmasi Update</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 10: INPUT PROGRES -->
+      <section id="sec-input-progres" class="content-section d-none">
+        <div class="panel-card" style="max-width:720px;">
+          <div class="panel-title"><span><i class="bi bi-pencil-square me-1"></i> Input Pembaruan Progres Kegiatan Lapangan</span></div>
+          <form id="formInputProgres">
+            <div class="mb-3">
+              <label class="form-label small fw-bold">Pilih Kegiatan (Berdasarkan Kode Kegiatan Excel)</label>
+              <select id="progSelectKode" class="form-select" required></select>
+              <div class="form-text">Target Fisik Terdaftar: <strong id="progInfoTarget">-</strong></div>
+            </div>
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">Realisasi Fisik Terbaru</label>
+                <input type="number" step="any" id="progInputRealisasi" class="form-control" required />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">Realisasi Anggaran (Rp)</label>
+                <input type="number" step="any" id="progInputAnggaran" class="form-control" />
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-bold">Status Pelaksanaan</label>
+              <select id="progInputStatus" class="form-select">
+                <option value="Belum Mulai">Belum Mulai</option>
+                <option value="Berjalan">Berjalan</option>
+                <option value="Selesai">Selesai</option>
+                <option value="Terkendala">Terkendala</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-bold">Keterangan / Catatan Lapangan</label>
+              <textarea id="progInputKet" class="form-control" rows="2"></textarea>
+            </div>
+            <button type="submit" class="btn btn-success"><i class="bi bi-save me-1"></i> Simpan Perubahan Progres</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- SECTION 11: RIWAYAT UPDATE -->
+      <section id="sec-riwayat" class="content-section d-none">
+        <div class="panel-card">
+          <div class="panel-title"><span><i class="bi bi-clock-history me-1"></i> Riwayat Pembaruan Data Excel & Pemulihan Versi</span></div>
+          <div class="table-responsive">
+            <table class="table table-bordered table-hover table-sm small">
+              <thead class="table-success">
+                <tr>
+                  <th>Nama File</th>
+                  <th>Tanggal Unggah</th>
+                  <th>Pengguna</th>
+                  <th class="text-end">Jml Data</th>
+                  <th>Jenis Update</th>
+                  <th class="text-end">Baru</th>
+                  <th class="text-end">Berubah</th>
+                  <th class="text-end">Bermasalah</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="historyTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 12: PENGATURAN & BACKUP -->
+      <section id="sec-pengaturan" class="content-section d-none">
+        <div class="row g-3">
+          <div class="col-lg-6">
+            <div class="panel-card h-100">
+              <div class="panel-title"><span><i class="bi bi-person-gear me-1"></i> Manajemen Peran & Simulasi Hak Akses</span></div>
+              <div class="mb-3">
+                <label class="form-label small fw-bold">Nama Pengguna Aktif</label>
+                <input type="text" id="settingUserName" class="form-control form-control-sm" />
+              </div>
+              <div class="mb-3">
+                <label class="form-label small fw-bold">Tingkatan Hak Akses</label>
+                <select id="settingRoleSelect" class="form-select form-select-sm">
+                  <option value="ADMIN">ADMIN (Upload Excel, Update, Hapus, Kelola Semua)</option>
+                  <option value="OPERATOR">OPERATOR (Lihat Data, Filter, Input Progres, Unduh Laporan)</option>
+                  <option value="PIMPINAN">PIMPINAN (Lihat Dashboard, Grafik, Rekap & Laporan - Read Only)</option>
+                </select>
+                <div class="form-text">Catatan keamanan: Untuk lingkungan produksi multi-perangkat, verifikasi token peran wajib ditegakkan pada REST API backend.</div>
+              </div>
+              <button id="btnSaveSettings" class="btn btn-success btn-sm"><i class="bi bi-check-lg me-1"></i> Terapkan Pengaturan</button>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="panel-card h-100">
+              <div class="panel-title"><span><i class="bi bi-hdd-stack me-1"></i> Penyimpanan Lokal, Backup & Arsip Google Drive</span></div>
+              <p class="small text-muted">Data tersimpan persisten di <strong>IndexedDB</strong> browser sehingga tetap tersedia saat browser ditutup.</p>
+              <div class="d-flex flex-wrap gap-2 mb-3">
+                <button id="btnBackupJSON" class="btn btn-sm btn-outline-success"><i class="bi bi-download me-1"></i> Unduh Backup Lengkap (.JSON)</button>
+                <label class="btn btn-sm btn-outline-primary mb-0 role-admin-only">
+                  <i class="bi bi-upload me-1"></i> Pulihkan dari Backup (.JSON)
+                  <input type="file" id="inputRestoreJSON" accept=".json" class="d-none" />
+                </label>
+                <button id="btnResetAllDB" class="btn btn-sm btn-outline-danger role-admin-only"><i class="bi bi-trash me-1"></i> Reset Database Lokal</button>
+              </div>
+              <div class="alert alert-light border small mb-0">
+                <strong>Arsip Backup Google Drive BPLIP Palembang:</strong><br>
+                <a href="https://drive.google.com/drive/folders/14TVzwg9GKnvMTeG_9FGMR1-phi5jeCfW?usp=drive_link" target="_blank" rel="noopener">
+                  Buka Folder Arsip Google Drive <i class="bi bi-box-arrow-up-right"></i>
+                </a><br>
+                <span class="text-muted">Integrasi unggah otomatis ke Drive dilakukan melalui backend API/OAuth tanpa menyematkan kredensial di frontend.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal Konfirmasi Update Excel -->
+  <div class="modal fade" id="confirmUpdateModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header bg-success text-white">
+          <h5 class="modal-title fs-6 fw-bold"><i class="bi bi-shield-exclamation me-1"></i> Konfirmasi Pembaruan Data Excel</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="confirmSummaryBody"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batalkan</button>
+          <button type="button" id="btnConfirmExecuteUpdate" class="btn btn-success btn-sm">Konfirmasi Update</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Detail Kegiatan -->
+  <div class="modal fade" id="detailModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header bg-success text-white">
+          <h5 class="modal-title fs-6 fw-bold">Detail Lengkap Data Kegiatan (Seluruh Kolom Excel)</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="detailModalBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Libraries -->
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
+  <script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+  <script>
+// js/storage.js - IndexedDB & LocalStorage Management dengan Backup, Restore & Rollback
+const StorageManager = (() => {
+  const DB_NAME = 'AspekIrigasiBPLIP_DB';
+  const STORE_ACTIVE = 'activeDataset';
+  const STORE_HISTORY = 'updateHistory';
+  const STORE_SNAPSHOTS = 'snapshots';
+  const REQUIRED_STORES = [STORE_ACTIVE, STORE_HISTORY, STORE_SNAPSHOTS];
+
+  let dbInstance = null;
+  let memoryFallback = {
+    active: null,
+    history: [],
+    snapshots: {}
+  };
+
+  function hasAllRequiredStores(db) {
+    if (!db || !db.objectStoreNames) return false;
+    return REQUIRED_STORES.every(name => db.objectStoreNames.contains(name));
+  }
+
+  function ensureStoresOnUpgrade(db) {
+    if (!db.objectStoreNames.contains(STORE_ACTIVE)) {
+      db.createObjectStore(STORE_ACTIVE, { keyPath: 'id' });
+    }
+    if (!db.objectStoreNames.contains(STORE_HISTORY)) {
+      db.createObjectStore(STORE_HISTORY, { keyPath: 'id', autoIncrement: true });
+    }
+    if (!db.objectStoreNames.contains(STORE_SNAPSHOTS)) {
+      db.createObjectStore(STORE_SNAPSHOTS, { keyPath: 'snapshotId' });
+    }
+  }
+
+  function openDB(forceVersion = null) {
+    return new Promise((resolve, reject) => {
+      if (typeof indexedDB === 'undefined') {
+        return reject(new Error('IndexedDB tidak didukung di browser ini.'));
+      }
+      if (dbInstance && hasAllRequiredStores(dbInstance)) {
+        return resolve(dbInstance);
+      }
+      if (dbInstance) {
+        try { dbInstance.close(); } catch (_) {}
+        dbInstance = null;
+      }
+
+      const req = forceVersion ? indexedDB.open(DB_NAME, forceVersion) : indexedDB.open(DB_NAME);
+
+      req.onupgradeneeded = (e) => {
+        ensureStoresOnUpgrade(e.target.result);
+      };
+
+      req.onsuccess = (e) => {
+        const db = e.target.result;
+        if (!hasAllRequiredStores(db)) {
+          const nextVer = (db.version || 1) + 1;
+          try { db.close(); } catch (_) {}
+          openDB(nextVer).then(resolve).catch(reject);
+          return;
+        }
+        db.onversionchange = () => {
+          try { db.close(); } catch (_) {}
+          dbInstance = null;
+        };
+        dbInstance = db;
+        resolve(dbInstance);
+      };
+
+      req.onerror = (e) => {
+        reject(e.target.error || new Error('Gagal membuka IndexedDB.'));
+      };
+    });
+  }
+
+  async function saveActiveDataset(payload) {
+    const recordObj = { id: 'current', ...payload };
+    memoryFallback.active = recordObj;
+    try {
+      const db = await openDB();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction([STORE_ACTIVE], 'readwrite');
+        tx.objectStore(STORE_ACTIVE).put(recordObj);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = (e) => reject(e.target.error);
+        tx.onabort = (e) => reject(e.target.error);
+      });
+    } catch (err) {
+      console.warn('IndexedDB saveActiveDataset fallback:', err);
+      return true;
+    }
+  }
+
+  async function getActiveDataset() {
+    try {
+      const db = await openDB();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction([STORE_ACTIVE], 'readonly');
+        const req = tx.objectStore(STORE_ACTIVE).get('current');
+        req.onsuccess = () => resolve(req.result || memoryFallback.active || null);
+        req.onerror = (e) => reject(e.target.error);
+      });
+    } catch (err) {
+      console.warn('IndexedDB getActiveDataset fallback:', err);
+      return memoryFallback.active;
+    }
+  }
+
+  async function addHistoryAndSnapshot(historyItem, datasetSnapshot) {
+    const snapshotId = 'SNAP-' + Date.now();
+    const snapObj = {
+      snapshotId,
+      savedAt: new Date().toISOString(),
+      dataset: datasetSnapshot
+    };
+    const histObj = {
+      id: Date.now(),
+      ...historyItem,
+      snapshotId
+    };
+    memoryFallback.snapshots[snapshotId] = snapObj;
+    memoryFallback.history.unshift(histObj);
+
+    try {
+      const db = await openDB();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction([STORE_HISTORY, STORE_SNAPSHOTS], 'readwrite');
+        tx.objectStore(STORE_SNAPSHOTS).put(snapObj);
+        tx.objectStore(STORE_HISTORY).add({
+          ...historyItem,
+          snapshotId
+        });
+        tx.oncomplete = () => resolve(snapshotId);
+        tx.onerror = (e) => reject(e.target.error);
+        tx.onabort = (e) => reject(e.target.error);
+      });
+    } catch (err) {
+      console.warn('IndexedDB addHistoryAndSnapshot fallback:', err);
+      return snapshotId;
+    }
+  }
+
+  async function getAllHistory() {
+    try {
+      const db = await openDB();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction([STORE_HISTORY], 'readonly');
+        const req = tx.objectStore(STORE_HISTORY).getAll();
+        req.onsuccess = () => {
+          const list = req.result || [];
+          if (list.length === 0 && memoryFallback.history.length > 0) {
+            return resolve([...memoryFallback.history]);
+          }
+          list.sort((a, b) => (b.id || 0) - (a.id || 0));
+          resolve(list);
+        };
+        req.onerror = (e) => reject(e.target.error);
+      });
+    } catch (err) {
+      console.warn('IndexedDB getAllHistory fallback:', err);
+      return [...memoryFallback.history];
+    }
+  }
+
+  async function getSnapshot(snapshotId) {
+    try {
+      const db = await openDB();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction([STORE_SNAPSHOTS], 'readonly');
+        const req = tx.objectStore(STORE_SNAPSHOTS).get(snapshotId);
+        req.onsuccess = () => resolve(req.result || memoryFallback.snapshots[snapshotId] || null);
+        req.onerror = (e) => reject(e.target.error);
+      });
+    } catch (err) {
+      console.warn('IndexedDB getSnapshot fallback:', err);
+      return memoryFallback.snapshots[snapshotId] || null;
+    }
+  }
+
+  async function clearAllData() {
+    memoryFallback = { active: null, history: [], snapshots: {} };
+    try {
+      const db = await openDB();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction([STORE_ACTIVE, STORE_HISTORY, STORE_SNAPSHOTS], 'readwrite');
+        tx.objectStore(STORE_ACTIVE).clear();
+        tx.objectStore(STORE_HISTORY).clear();
+        tx.objectStore(STORE_SNAPSHOTS).clear();
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = (e) => reject(e.target.error);
+      });
+    } catch (err) {
+      console.warn('IndexedDB clearAllData fallback:', err);
+      return true;
+    }
+  }
+
+  function getSettings() {
+    try {
+      const raw = localStorage.getItem('aspek_irigasi_settings');
+      return raw ? JSON.parse(raw) : {
+        role: 'ADMIN',
+        userName: 'Administrator BPLIP',
+        activeYear: 'SEMUA',
+        columnMapping: {},
+        driveFolderUrl: 'https://drive.google.com/drive/folders/14TVzwg9GKnvMTeG_9FGMR1-phi5jeCfW?usp=drive_link',
+        backendEndpoint: ''
+      };
+    } catch {
+      return { role: 'ADMIN', userName: 'Administrator BPLIP', activeYear: 'SEMUA', columnMapping: {} };
+    }
+  }
+
+  function saveSettings(settings) {
+    localStorage.setItem('aspek_irigasi_settings', JSON.stringify(settings));
+  }
+
+  return {
+    openDB,
+    saveActiveDataset,
+    getActiveDataset,
+    addHistoryAndSnapshot,
+    getAllHistory,
+    getSnapshot,
+    clearAllData,
+    getSettings,
+    saveSettings
+  };
+})();
+
+
+// js/excel-import.js - SheetJS Parser, Auto Column Mapping, Validation, Diff & Merge
+const ExcelImporter = (() => {
+  // Kamus alias kolom standar agar fleksibel terhadap perubahan header Excel
+  const CANONICAL_ALIASES = {
+    kode_kegiatan: ['kode_kegiatan', 'kode', 'id_kegiatan', 'id', 'kode kegiatan', 'no_kegiatan'],
+    tahun_anggaran: ['tahun_anggaran', 'tahun', 'ta', 'tahun anggaran'],
+    jenis_kegiatan: ['jenis_kegiatan', 'jenis', 'kategori', 'program', 'jenis kegiatan', 'skema'],
+    nama_kegiatan: ['nama_kegiatan', 'kegiatan', 'uraian_kegiatan', 'nama kegiatan', 'paket_pekerjaan'],
+    provinsi: ['provinsi', 'propinsi', 'prov'],
+    kabupaten_kota: ['kabupaten_kota', 'kabupaten', 'kota', 'kab_kota', 'kab/kota', 'kabupaten/kota'],
+    kecamatan: ['kecamatan', 'kec'],
+    desa: ['desa', 'kelurahan', 'desa_kelurahan', 'desa/kelurahan'],
+    kelompok_tani: ['kelompok_tani', 'poktan', 'gapoktan', 'p3a', 'kelompok tani', 'nama_poktan'],
+    target_fisik: ['target_fisik', 'target', 'volume_target', 'target fisik', 'rencana_fisik'],
+    satuan: ['satuan', 'unit', 'uom'],
+    realisasi_fisik: ['realisasi_fisik', 'realisasi', 'volume_realisasi', 'realisasi fisik'],
+    nilai_anggaran: ['nilai_anggaran', 'anggaran', 'pagu', 'pagu_anggaran', 'nilai anggaran', 'nilai_kegiatan'],
+    nilai_realisasi_anggaran: ['nilai_realisasi_anggaran', 'realisasi_anggaran', 'serapan_anggaran', 'realisasi keuangan'],
+    progres_fisik_persen: ['progres_fisik_persen', 'progres_fisik', 'progres', 'persentase_progres', 'persen_fisik'],
+    status_kegiatan: ['status_kegiatan', 'status', 'keterangan_status', 'status pelaksanaan'],
+    tanggal_mulai: ['tanggal_mulai', 'tgl_mulai', 'mulai', 'tanggal mulai'],
+    tanggal_update: ['tanggal_update', 'tgl_update', 'tanggal', 'tanggal update', 'tanggal_dokumentasi'],
+    latitude: ['latitude', 'lat', 'lintang', 'koordinat_lat'],
+    longitude: ['longitude', 'lng', 'lon', 'long', 'bujur', 'koordinat_lng'],
+    url_dokumentasi: ['url_dokumentasi', 'foto', 'url_foto', 'dokumentasi', 'link_foto', 'tautan_dokumentasi'],
+    keterangan: ['keterangan', 'catatan', 'notes', 'deskripsi']
+  };
+
+  const REQUIRED_KEYS = ['kode_kegiatan', 'jenis_kegiatan', 'nama_kegiatan', 'kabupaten_kota', 'target_fisik'];
+
+  function normalizeHeader(str) {
+    return String(str || '')
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '_')
+      .replace(/^_|_$/g, '');
+  }
+
+  function autoDetectMapping(rawColumns, savedMapping = {}) {
+    const mapping = {};
+    const normMap = {};
+    rawColumns.forEach(col => {
+      normMap[normalizeHeader(col)] = col;
+    });
+
+    Object.keys(CANONICAL_ALIASES).forEach(canonKey => {
+      if (savedMapping[canonKey] && rawColumns.includes(savedMapping[canonKey])) {
+        mapping[canonKey] = savedMapping[canonKey];
+        return;
+      }
+      const aliases = CANONICAL_ALIASES[canonKey];
+      for (const alias of aliases) {
+        if (normMap[alias]) {
+          mapping[canonKey] = normMap[alias];
+          break;
+        }
+      }
+      if (!mapping[canonKey]) mapping[canonKey] = '';
+    });
+    return mapping;
+  }
+
+  function parseNumber(val) {
+    if (val === null || val === undefined || val === '') return null;
+    if (typeof val === 'number') return isNaN(val) ? null : val;
+    let cleaned = String(val).trim().replace(/Rp\.?\s*/gi, '').replace(/%/g, '');
+    // Tangani format ribuan Indonesia vs Internasional
+    if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(cleaned)) {
+      cleaned = cleaned.replace(/\./g, '').replace(',', '.');
+    } else if (/^\d+(,\d+)$/.test(cleaned)) {
+      cleaned = cleaned.replace(',', '.');
+    } else {
+      cleaned = cleaned.replace(/,/g, '');
+    }
+    const num = Number(cleaned);
+    return isNaN(num) ? null : num;
+  }
+
+  function parseExcelDate(val) {
+    if (val === null || val === undefined || val === '') return '';
+    if (val instanceof Date && !isNaN(val)) {
+      return val.toISOString().split('T')[0];
+    }
+    if (typeof val === 'number' && val > 20000 && val < 80000) {
+      const dateObj = XLSX.SSF.parse_date_code(val);
+      if (dateObj) {
+        const y = dateObj.y;
+        const m = String(dateObj.m).padStart(2, '0');
+        const d = String(dateObj.d).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+    }
+    const s = String(val).trim();
+    if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+    const dmy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+    if (dmy) {
+      return `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`;
+    }
+    return s;
+  }
+
+  function isValidDateStr(s) {
+    if (!s) return true; // opsional
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+    const d = new Date(s);
+    return !isNaN(d.getTime());
+  }
+
+  function readWorkbookFile(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array', cellDates: true });
+          const sheets = {};
+          const sheetNames = workbook.SheetNames.filter(name => !name.toLowerCase().includes('panduan'));
+          const targetSheets = sheetNames.length > 0 ? sheetNames : workbook.SheetNames;
+
+          targetSheets.forEach(name => {
+            const ws = workbook.Sheets[name];
+            const jsonRows = XLSX.utils.sheet_to_json(ws, { defval: '' });
+            const cols = jsonRows.length > 0 ? Object.keys(jsonRows[0]) : [];
+            sheets[name] = { rows: jsonRows, columns: cols };
+          });
+
+          resolve({
+            fileName: file.name,
+            fileSize: file.size,
+            sheetNames: targetSheets,
+            sheets
+          });
+        } catch (err) {
+          reject(err);
+        }
+      };
+      reader.onerror = () => reject(new Error('Gagal membaca file dari perangkat.'));
+      reader.readAsArrayBuffer(file);
+    });
+  }
+
+  function processAndValidateRows(rawRows, rawColumns, mapping, existingRecords = []) {
+    const seenCodes = new Set();
+    const existingMap = new Map();
+    existingRecords.forEach(item => {
+      if (item._key) existingMap.set(String(item._key).trim().toUpperCase(), item);
+    });
+
+    const processed = [];
+    const issues = [];
+    let newCount = 0;
+    let changedCount = 0;
+    let unchangedCount = 0;
+    let duplicateCount = 0;
+    let invalidCount = 0;
+
+    rawRows.forEach((rawRow, idx) => {
+      const rowNum = idx + 2; // baris Excel (header = 1)
+      const rowIssues = [];
+
+      const getMapped = (canon) => {
+        const colName = mapping[canon];
+        return colName && rawRow[colName] !== undefined ? rawRow[colName] : '';
+      };
+
+      const kode = String(getMapped('kode_kegiatan') || '').trim();
+      const tahunRaw = getMapped('tahun_anggaran');
+      const tahun = tahunRaw !== '' ? String(tahunRaw).trim() : '';
+      const jenis = String(getMapped('jenis_kegiatan') || '').trim().toUpperCase();
+      const nama = String(getMapped('nama_kegiatan') || '').trim();
+      const provinsi = String(getMapped('provinsi') || '').trim();
+      const kabKota = String(getMapped('kabupaten_kota') || '').trim();
+      const kecamatan = String(getMapped('kecamatan') || '').trim();
+      const desa = String(getMapped('desa') || '').trim();
+      const poktan = String(getMapped('kelompok_tani') || '').trim();
+
+      const targetRaw = getMapped('target_fisik');
+      const target = parseNumber(targetRaw);
+      const satuan = String(getMapped('satuan') || '').trim();
+      const realisasiRaw = getMapped('realisasi_fisik');
+      const realisasi = parseNumber(realisasiRaw);
+
+      const anggaranRaw = getMapped('nilai_anggaran');
+      const anggaran = parseNumber(anggaranRaw);
+      const realAnggaranRaw = getMapped('nilai_realisasi_anggaran');
+      const realAnggaran = parseNumber(realAnggaranRaw);
+
+      const progresRaw = getMapped('progres_fisik_persen');
+      let progresPersen = parseNumber(progresRaw);
+      if (progresPersen === null && target !== null && target > 0 && realisasi !== null) {
+        progresPersen = Number(((realisasi / target) * 100).toFixed(2));
+      }
+
+      const status = String(getMapped('status_kegiatan') || '').trim();
+      const tglMulai = parseExcelDate(getMapped('tanggal_mulai'));
+      const tglUpdate = parseExcelDate(getMapped('tanggal_update'));
+
+      const latRaw = getMapped('latitude');
+      const lngRaw = getMapped('longitude');
+      const lat = parseNumber(latRaw);
+      const lng = parseNumber(lngRaw);
+
+      const urlDok = String(getMapped('url_dokumentasi') || '').trim();
+      const ket = String(getMapped('keterangan') || '').trim();
+
+      // Validasi
+      if (!kode) rowIssues.push('Kode kegiatan kosong');
+      if (!jenis) rowIssues.push('Jenis kegiatan kosong');
+      if (!nama) rowIssues.push('Nama kegiatan kosong');
+      if (!kabKota) rowIssues.push('Kabupaten/Kota kosong');
+
+      if (targetRaw === '' || target === null) {
+        rowIssues.push('Target fisik kosong atau bukan angka');
+      } else if (target < 0) {
+        rowIssues.push('Target fisik bernilai negatif');
+      }
+
+      if (realisasiRaw !== '' && realisasi === null) {
+        rowIssues.push('Realisasi fisik bukan angka valid');
+      } else if (target !== null && realisasi !== null && realisasi > target) {
+        rowIssues.push('Realisasi melebihi target');
+      }
+
+      if (anggaranRaw !== '' && anggaran === null) rowIssues.push('Nilai anggaran bukan angka valid');
+      if (realAnggaranRaw !== '' && realAnggaran === null) rowIssues.push('Nilai realisasi anggaran bukan angka valid');
+
+      if (tglMulai && !isValidDateStr(tglMulai)) rowIssues.push('Format tanggal mulai salah');
+      if (tglUpdate && !isValidDateStr(tglUpdate)) rowIssues.push('Format tanggal update salah');
+
+      if ((latRaw !== '' && (lat === null || lat < -90 || lat > 90)) ||
+          (lngRaw !== '' && (lng === null || lng < -180 || lng > 180))) {
+        rowIssues.push('Koordinat Latitude/Longitude tidak valid');
+      }
+
+      const normCode = kode.toUpperCase();
+      let isDuplicate = false;
+      if (normCode) {
+        if (seenCodes.has(normCode)) {
+          isDuplicate = true;
+          duplicateCount++;
+          rowIssues.push(`Duplikasi kode kegiatan (${kode})`);
+        } else {
+          seenCodes.add(normCode);
+        }
+      }
+
+      const record = {
+        _key: kode || `ROW-${rowNum}`,
+        _rowNum: rowNum,
+        _issues: rowIssues,
+        _isValid: rowIssues.length === 0,
+        _isDuplicate: isDuplicate,
+        kode_kegiatan: kode,
+        tahun_anggaran: tahun,
+        jenis_kegiatan: jenis,
+        nama_kegiatan: nama,
+        provinsi,
+        kabupaten_kota: kabKota,
+        kecamatan,
+        desa,
+        kelompok_tani: poktan,
+        target_fisik: target,
+        satuan,
+        realisasi_fisik: realisasi,
+        nilai_anggaran: anggaran,
+        nilai_realisasi_anggaran: realAnggaran,
+        progres_fisik_persen: progresPersen,
+        status_kegiatan: status,
+        tanggal_mulai: tglMulai,
+        tanggal_update: tglUpdate,
+        latitude: lat,
+        longitude: lng,
+        url_dokumentasi: urlDok,
+        keterangan: ket,
+        raw: { ...rawRow } // Pertahankan seluruh kolom asli Excel tanpa dihapus
+      };
+
+      // Cek perbandingan terhadap data aktif saat ini
+      const prev = normCode ? existingMap.get(normCode) : null;
+      if (!prev) {
+        record._diffStatus = 'BARU';
+        newCount++;
+      } else {
+        const prevStr = JSON.stringify(prev.raw || {});
+        const currStr = JSON.stringify(rawRow || {});
+        if (prevStr !== currStr) {
+          record._diffStatus = 'BERUBAH';
+          changedCount++;
+        } else {
+          record._diffStatus = 'TETAP';
+          unchangedCount++;
+        }
+      }
+
+      if (rowIssues.length > 0) {
+        invalidCount++;
+        issues.push({
+          rowNum,
+          kode_kegiatan: kode || '(Kosong)',
+          nama_kegiatan: nama || '(Kosong)',
+          kabupaten_kota: kabKota || '(Kosong)',
+          masalah: rowIssues.join('; ')
+        });
+      }
+
+      processed.push(record);
+    });
+
+    return {
+      records: processed,
+      rawColumns,
+      issues,
+      summary: {
+        totalExcel: rawRows.length,
+        validCount: rawRows.length - invalidCount,
+        invalidCount,
+        duplicateCount,
+        newCount,
+        changedCount,
+        unchangedCount
+      }
+    };
+  }
+
+  function applyUpdateStrategy(strategy, existingRecords, incomingRecords) {
+    if (strategy === 'REPLACE') {
+      return [...incomingRecords];
+    }
+
+    const map = new Map();
+    existingRecords.forEach(rec => {
+      map.set(String(rec._key).trim().toUpperCase(), { ...rec });
+    });
+
+    if (strategy === 'APPEND_NEW') {
+      incomingRecords.forEach(rec => {
+        const k = String(rec._key).trim().toUpperCase();
+        if (!map.has(k)) {
+          map.set(k, { ...rec });
+        }
+      });
+      return Array.from(map.values());
+    }
+
+    if (strategy === 'UPSERT_CHANGED') {
+      incomingRecords.forEach(rec => {
+        const k = String(rec._key).trim().toUpperCase();
+        map.set(k, { ...rec });
+      });
+      return Array.from(map.values());
+    }
+
+    return [...incomingRecords];
+  }
+
+  function generateTemplateWorkbook() {
+    const headers = [
+      "Kode_Kegiatan", "Tahun_Anggaran", "Jenis_Kegiatan", "Nama_Kegiatan",
+      "Provinsi", "Kabupaten_Kota", "Kecamatan", "Desa", "Kelompok_Tani",
+      "Target_Fisik", "Satuan", "Realisasi_Fisik", "Nilai_Anggaran",
+      "Nilai_Realisasi_Anggaran", "Progres_Fisik_Persen", "Status_Kegiatan",
+      "Tanggal_Mulai", "Tanggal_Update", "Latitude", "Longitude",
+      "URL_Dokumentasi", "Keterangan"
+    ];
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.aoa_to_sheet([headers]);
+    XLSX.utils.book_append_sheet(wb, ws, "Data_Kegiatan_Irigasi");
+    XLSX.writeFile(wb, "template-aspek-irigasi-bplip.xlsx");
+  }
+
+  return {
+    CANONICAL_ALIASES,
+    REQUIRED_KEYS,
+    autoDetectMapping,
+    readWorkbookFile,
+    processAndValidateRows,
+    applyUpdateStrategy,
+    generateTemplateWorkbook
+  };
+})();
+
+
+// js/filters.js - Global & Module Filter Engine
+const FilterManager = (() => {
+  const state = {
+    search: '',
+    tahun: '',
+    jenis: '',
+    provinsi: '',
+    kabupaten: '',
+    kecamatan: '',
+    desa: '',
+    status: ''
+  };
+
+  function reset() {
+    Object.keys(state).forEach(k => state[k] = '');
+  }
+
+  function apply(records, customState = state) {
+    return records.filter(r => {
+      if (customState.tahun && String(r.tahun_anggaran) !== String(customState.tahun)) return false;
+      if (customState.jenis && String(r.jenis_kegiatan).toUpperCase() !== String(customState.jenis).toUpperCase()) return false;
+      if (customState.provinsi && r.provinsi !== customState.provinsi) return false;
+      if (customState.kabupaten && r.kabupaten_kota !== customState.kabupaten) return false;
+      if (customState.kecamatan && r.kecamatan !== customState.kecamatan) return false;
+      if (customState.desa && r.desa !== customState.desa) return false;
+      if (customState.status && r.status_kegiatan !== customState.status) return false;
+      if (customState.search) {
+        const q = customState.search.toLowerCase();
+        const hay = Object.values(r.raw || r).join(' ').toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }
+
+  function getUniqueValues(records, field) {
+    const set = new Set();
+    records.forEach(r => {
+      const val = String(r[field] || '').trim();
+      if (val) set.add(val);
+    });
+    return Array.from(set).sort((a, b) => a.localeCompare(b, 'id'));
+  }
+
+  return { state, reset, apply, getUniqueValues };
+})();
+
+
+// js/charts.js - Dynamic Chart.js Rendering
+// Data label permanen: tampil pada seluruh diagram/chart, bukan hanya saat hover.
+if (typeof ChartDataLabels !== 'undefined') {
+  Chart.register(ChartDataLabels);
+  Chart.defaults.plugins.datalabels = {
+    display: true,
+    anchor: 'end',
+    align: 'top',
+    offset: 4,
+    color: '#17212b',
+    clamp: true,
+    clip: false,
+    font: { weight: 'bold', size: 11 },
+    formatter: (value, context) => {
+      const number = Number(value);
+      if (!Number.isFinite(number)) return value;
+      const formatted = new Intl.NumberFormat('id-ID', {
+        maximumFractionDigits: 2
+      }).format(number);
+
+      const chartType = context.chart.config.type;
+      if (chartType === 'pie' || chartType === 'doughnut') {
+        const values = context.dataset.data || [];
+        const total = values.reduce((sum, item) => sum + (Number(item) || 0), 0);
+        const percent = total > 0 ? (number / total) * 100 : 0;
+        return `${formatted} (${new Intl.NumberFormat('id-ID', {
+          maximumFractionDigits: 1
+        }).format(percent)}%)`;
+      }
+      return formatted;
+    }
+  };
+}
+
+const ChartManager = (() => {
+  const instances = {};
+
+  function destroyChart(id) {
+    if (instances[id]) {
+      instances[id].destroy();
+      delete instances[id];
+    }
+  }
+
+  function renderAll(records) {
+    const palette = ['#1b5e20', '#2e7d32', '#43a047', '#66bb6a', '#81c784', '#00897b', '#00acc1', '#f9a825', '#ef6c00', '#546e7a'];
+
+    // 1. Kegiatan berdasarkan jenis
+    const byJenis = {};
+
+records.forEach(r => {
+    const jenis = r.jenis_kegiatan || 'Tidak Diisi';
+
+    // Mengambil nilai realisasi_fisik
+    const realisasi = Number(r.realisasi_fisik) || 0;
+
+    // Menjumlahkan realisasi_fisik berdasarkan jenis kegiatan
+    byJenis[jenis] = (byJenis[jenis] || 0) + realisasi;
+});
+    destroyChart('chartJenis');
+    const ctxJenis = document.getElementById('chartJenis');
+    if (ctxJenis) {
+      instances['chartJenis'] = new Chart(ctxJenis, {
+        type: 'doughnut',
+        data: {
+          labels: Object.keys(byJenis),
+          datasets: [{ data: Object.values(byJenis), backgroundColor: ['#2e7d32', '#f9a825', '#0288d1', '#c62828', '#78909c']}]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom' },
+            datalabels: { anchor: 'end', align: 'top', offset: 4, color: '#17212b', textAlign: 'center' }
+          }
+        }
+      });
+    }
+
+    // 2. Kegiatan berdasarkan Kabupaten/Kota
+    const byKab = {};
+    records.forEach(r => {
+      const k = r.kabupaten_kota || 'Tidak Diisi';
+      byKab[k] = (byKab[k] || 0) + 1;
+    });
+    const sortedKab = Object.entries(byKab).sort((a, b) => b[1] - a[1]).slice(0, 12);
+    destroyChart('chartKabupaten');
+    const ctxKab = document.getElementById('chartKabupaten');
+    if (ctxKab) {
+      instances['chartKabupaten'] = new Chart(ctxKab, {
+        type: 'bar',
+        data: {
+          labels: sortedKab.map(x => x[0]),
+          datasets: [{ label: 'Jumlah Kegiatan', data: sortedKab.map(x => x[1]), backgroundColor: '#2e7d32', borderRadius: 5 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+      });
+    }
+
+    // 3. Kegiatan berdasarkan Status
+    const byStatus = {};
+    records.forEach(r => {
+      const k = r.status_kegiatan || 'Belum Ada Status';
+      byStatus[k] = (byStatus[k] || 0) + 1;
+    });
+    destroyChart('chartStatus');
+    const ctxStatus = document.getElementById('chartStatus');
+    if (ctxStatus) {
+      instances['chartStatus'] = new Chart(ctxStatus, {
+        type: 'pie',
+        data: {
+          labels: Object.keys(byStatus),
+          datasets: [{ data: Object.values(byStatus), backgroundColor: ['#2e7d32', '#f9a825', '#0288d1', '#c62828', '#78909c'] }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom' },
+            datalabels: { anchor: 'end', align: 'top', offset: 4, color: '#17212b', textAlign: 'center' }
+          }
+        }
+      });
+    }
+
+    // 4. Perbandingan Target & Realisasi per Jenis
+    const targetJenis = {};
+    const realJenis = {};
+    records.forEach(r => {
+      const k = r.jenis_kegiatan || 'Lainnya';
+      targetJenis[k] = (targetJenis[k] || 0) + (r.target_fisik || 0);
+      realJenis[k] = (realJenis[k] || 0) + (r.realisasi_fisik || 0);
+    });
+    const jLabels = Object.keys(targetJenis);
+    destroyChart('chartTargetRealisasi');
+    const ctxTR = document.getElementById('chartTargetRealisasi');
+    if (ctxTR) {
+      instances['chartTargetRealisasi'] = new Chart(ctxTR, {
+        type: 'bar',
+        data: {
+          labels: jLabels,
+          datasets: [
+            { label: 'Target Fisik', data: jLabels.map(k => targetJenis[k]), backgroundColor: '#a5d6a7' },
+            { label: 'Realisasi Fisik', data: jLabels.map(k => realJenis[k]), backgroundColor: '#1b5e20' }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+      });
+    }
+
+    // 5. Perkembangan Progres Kegiatan (Kelompok Rentang Progres)
+    const buckets = { '0%': 0, '1-25%': 0, '26-50%': 0, '51-75%': 0, '76-99%': 0, '100%': 0 };
+    records.forEach(r => {
+      const p = r.progres_fisik_persen !== null ? r.progres_fisik_persen : (r.target_fisik > 0 && r.realisasi_fisik !== null ? (r.realisasi_fisik / r.target_fisik) * 100 : 0);
+      if (p <= 0) buckets['0%']++;
+      else if (p <= 25) buckets['1-25%']++;
+      else if (p <= 50) buckets['26-50%']++;
+      else if (p <= 75) buckets['51-75%']++;
+      else if (p < 100) buckets['76-99%']++;
+      else buckets['100%']++;
+    });
+    destroyChart('chartProgres');
+    const ctxProg = document.getElementById('chartProgres');
+    if (ctxProg) {
+      instances['chartProgres'] = new Chart(ctxProg, {
+        type: 'line',
+        data: {
+          labels: Object.keys(buckets),
+          datasets: [{
+            label: 'Jumlah Kegiatan',
+            data: Object.values(buckets),
+            borderColor: '#1b5e20',
+            backgroundColor: 'rgba(46, 125, 50, 0.15)',
+            fill: true,
+            tension: 0.3
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+      });
+    }
+
+    // 6. Perbandingan Nilai Anggaran dan Realisasi Anggaran per Jenis
+    const anggaranJenis = {};
+    const realisasiAnggaranJenis = {};
+    let hasAnggaran = false;
+    let hasRealisasiAnggaran = false;
+    records.forEach(r => {
+      const k = r.jenis_kegiatan || 'Lainnya';
+      const anggaran = Number(r.nilai_anggaran);
+      const realisasiAnggaran = Number(r.nilai_realisasi_anggaran);
+
+      if (r.nilai_anggaran !== null && Number.isFinite(anggaran) && anggaran > 0) {
+        hasAnggaran = true;
+        anggaranJenis[k] = (anggaranJenis[k] || 0) + anggaran;
+      }
+      if (r.nilai_realisasi_anggaran !== null && Number.isFinite(realisasiAnggaran) && realisasiAnggaran > 0) {
+        hasRealisasiAnggaran = true;
+        realisasiAnggaranJenis[k] = (realisasiAnggaranJenis[k] || 0) + realisasiAnggaran;
+      }
+    });
+
+    const jenisAnggaranLabels = [...new Set([
+      ...Object.keys(anggaranJenis),
+      ...Object.keys(realisasiAnggaranJenis)
+    ])];
+
+    destroyChart('chartAnggaran');
+    const ctxAng = document.getElementById('chartAnggaran');
+    const angEmptyNote = document.getElementById('chartAnggaranEmpty');
+    if (ctxAng) {
+      if (!hasAnggaran && !hasRealisasiAnggaran) {
+        ctxAng.style.display = 'none';
+        if (angEmptyNote) {
+          angEmptyNote.textContent = 'Kolom nilai anggaran dan realisasi anggaran belum tersedia atau bernilai kosong pada file Excel aktif.';
+          angEmptyNote.style.display = 'block';
+        }
+      } else {
+        ctxAng.style.display = 'block';
+        if (angEmptyNote) angEmptyNote.style.display = 'none';
+        instances['chartAnggaran'] = new Chart(ctxAng, {
+          type: 'bar',
+          data: {
+            labels: jenisAnggaranLabels,
+            datasets: [
+              {
+                label: 'Nilai Anggaran',
+                data: jenisAnggaranLabels.map(k => anggaranJenis[k] || 0),
+                backgroundColor: '#00897b',
+                borderRadius: 5
+              },
+              {
+                label: 'Realisasi Anggaran',
+                data: jenisAnggaranLabels.map(k => realisasiAnggaranJenis[k] || 0),
+                backgroundColor: '#f59e0b',
+                borderRadius: 5
+              }
+            ]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { display: true, position: 'top' },
+              tooltip: {
+                callbacks: {
+                  label: context => `${context.dataset.label}: Rp ${Number(context.parsed.x || 0).toLocaleString('id-ID')}`
+                }
+              },
+              datalabels: {
+                display: context => Number(context.dataset.data[context.dataIndex]) > 0,
+                anchor: 'end',
+                // Label ditempatkan di luar ujung batang, dengan ruang ekstra di sisi kanan.
+                align: 'right',
+                offset: 3,
+                color: '#17212b',
+                clamp: true,
+                clip: false,
+                // Ukuran lebih kecil agar label antarkategori tidak mudah bertumpuk.
+                font: { weight: '600', size: 8 },
+                padding: 1,
+                formatter: value => {
+                  const n = Number(value);
+                  if (!(n > 0)) return '';
+                  if (n >= 1e9) return `Rp ${(n / 1e9).toLocaleString('id-ID', { maximumFractionDigits: 2 })} M`;
+                  if (n >= 1e6) return `Rp ${(n / 1e6).toLocaleString('id-ID', { maximumFractionDigits: 2 })} Jt`;
+                  if (n >= 1e3) return `Rp ${(n / 1e3).toLocaleString('id-ID', { maximumFractionDigits: 1 })} Rb`;
+                  return `Rp ${n.toLocaleString('id-ID')}`;
+                }
+              }
+            },
+            scales: {
+              x: {
+                beginAtZero: true,
+                // Ruang kanan mencegah label terpotong di batas area grafik.
+                grace: '28%',
+                ticks: {
+                  callback: value => {
+                    const n = Number(value);
+                    if (n >= 1e9) return `Rp ${(n / 1e9).toLocaleString('id-ID', { maximumFractionDigits: 1 })} M`;
+                    if (n >= 1e6) return `Rp ${(n / 1e6).toLocaleString('id-ID', { maximumFractionDigits: 1 })} Jt`;
+                    return `Rp ${n.toLocaleString('id-ID')}`;
+                  }
+                }
+              },
+              y: { ticks: { autoSkip: false } }
+            }
+          }
+        });
+      }
+    }
+  }
+
+  return { renderAll };
+})();
+
+
+// js/maps.js - Leaflet Map & Hierarchical Breakdown
+const MapHierarchyManager = (() => {
+  let mapInstance = null;
+  let markerLayer = null;
+
+  function initOrUpdateMap(records) {
+    const mapContainer = document.getElementById('irrigationMap');
+    const mapStatusAlert = document.getElementById('mapCoordAlert');
+    if (!mapContainer) return;
+
+    const validCoords = records.filter(r =>
+      typeof r.latitude === 'number' && !isNaN(r.latitude) &&
+      typeof r.longitude === 'number' && !isNaN(r.longitude) &&
+      r.latitude >= -90 && r.latitude <= 90 &&
+      r.longitude >= -180 && r.longitude <= 180 &&
+      !(r.latitude === 0 && r.longitude === 0)
+    );
+
+    if (!mapInstance) {
+      mapInstance = L.map('irrigationMap').setView([-2.9761, 104.7754], 7); // Default center Sumatera Selatan (hanya viewport awal, bukan titik dummy)
+      const esriStreet = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri',
+        maxZoom: 19
+      });
+      const esriImagery = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri',
+        maxZoom: 19
+      });
+      const esriTopo = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri',
+        maxZoom: 19
+      });
+
+      let streetErr = 0;
+      esriStreet.on('tileerror', () => {
+        streetErr++;
+        if (streetErr >= 3 && mapInstance.hasLayer(esriStreet)) {
+          mapInstance.removeLayer(esriStreet);
+          esriImagery.addTo(mapInstance);
+        }
+      });
+
+      esriStreet.addTo(mapInstance);
+      L.control.layers({
+        'Peta Jalan (Esri)': esriStreet,
+        'Citra Satelit (Esri)': esriImagery,
+        'Topografi (Esri)': esriTopo
+      }, null, { position: 'topright' }).addTo(mapInstance);
+      markerLayer = L.layerGroup().addTo(mapInstance);
+    }
+
+    markerLayer.clearLayers();
+
+    if (validCoords.length === 0) {
+      if (mapStatusAlert) {
+        mapStatusAlert.className = 'alert alert-warning py-2 px-3 small mb-2';
+        mapStatusAlert.innerHTML = '<i class="bi bi-geo-alt-fill me-1"></i> Kolom koordinat Latitude/Longitude valid tidak tersedia pada data Excel aktif. Sistem tidak menampilkan titik lokasi acak.';
+      }
+      return;
+    }
+
+    const getActivityColor = (jenis) => {
+      const j = String(jenis || '').toUpperCase();
+      if (j.includes('IRPOM')) return '#2e7d32';   // Hijau
+      if (j.includes('IRPIP')) return '#1565c0';   // Biru
+      if (j.includes('BANGKOR')) return '#c62828'; // Merah
+      if (j.includes('OPJIT')) return '#FFCA28';   // Kuning
+      return '#455a64';
+    };
+
+    const createColoredPinIcon = (colorHex) => {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="40" viewBox="0 0 28 40">
+          <path d="M14 0C6.268 0 0 6.268 0 14c0 10.5 14 26 14 26s14-15.5 14-26C28 6.268 21.732 0 14 0z" fill="${colorHex}" stroke="#ffffff" stroke-width="2"/>
+          <circle cx="14" cy="14" r="5.5" fill="#ffffff"/>
+        </svg>
+      `;
+      return L.divIcon({
+        className: 'custom-activity-pin',
+        html: svg,
+        iconSize: [14, 20],
+        iconAnchor: [14, 40],
+        popupAnchor: [0, -36]
+      });
+    };
+
+    if (mapStatusAlert) {
+      mapStatusAlert.className = 'alert alert-success py-2 px-3 small mb-2 d-flex flex-wrap justify-content-between align-items-center gap-2';
+      mapStatusAlert.innerHTML = `
+        <div><i class="bi bi-check-circle-fill me-1"></i> Menampilkan <strong>${validCoords.length}</strong> titik lokasi koordinat aktual dari file Excel.</div>
+        <div class="d-flex flex-wrap gap-3 small fw-semibold">
+          <span><span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:#2e7d32;margin-right:4px;"></span>IRPOM (Hijau)</span>
+          <span><span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:#1565c0;margin-right:4px;"></span>IRPIP (Biru)</span>
+          <span><span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:#c62828;margin-right:4px;"></span>BANGKOR (Merah)</span>
+          <span><span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:#FFCA28;margin-right:4px;"></span>OPJIT (Kuning)</span>
+        </div>
+      `;
+    }
+
+    const bounds = [];
+    validCoords.forEach(r => {
+      const pinColor = getActivityColor(r.jenis_kegiatan);
+      const marker = L.marker([r.latitude, r.longitude], { icon: createColoredPinIcon(pinColor) });
+      marker.bindPopup(`
+        <div style="min-width:200px">
+          <div class="fw-bold text-success">${escapeHtml(r.kode_kegiatan)} - ${escapeHtml(r.jenis_kegiatan)}</div>
+          <div class="small fw-semibold mb-1">${escapeHtml(r.nama_kegiatan)}</div>
+          <div class="small text-muted">${escapeHtml(r.desa)}, ${escapeHtml(r.kecamatan)}, ${escapeHtml(r.kabupaten_kota)}</div>
+          <hr class="my-1">
+          <div class="small">Poktan: <strong>${escapeHtml(r.kelompok_tani || '-')}</strong></div>
+          <div class="small">Target: <strong>${formatNum(r.target_fisik)}</strong> | Realisasi: <strong>${formatNum(r.realisasi_fisik)}</strong></div>
+        </div>
+      `);
+      marker.addTo(markerLayer);
+      bounds.push([r.latitude, r.longitude]);
+    });
+
+    if (bounds.length > 0) {
+      mapInstance.fitBounds(bounds, { padding: [30, 30], maxZoom: 13 });
+    }
+    setTimeout(() => mapInstance.invalidateSize(), 200);
+  }
+
+  function renderHierarchy(records) {
+    const container = document.getElementById('hierarchyContainer');
+    if (!container) return;
+
+    if (records.length === 0) {
+      container.innerHTML = '<div class="text-muted text-center py-4">Tidak ada data hierarki wilayah untuk ditampilkan.</div>';
+      return;
+    }
+
+    // Provinsi -> Kabupaten/Kota -> Kecamatan -> Desa -> Kelompok Tani -> Kegiatan
+    const tree = {};
+    records.forEach(r => {
+      const prov = r.provinsi || '(Provinsi Tidak Diisi)';
+      const kab = r.kabupaten_kota || '(Kabupaten/Kota Tidak Diisi)';
+      const kec = r.kecamatan || '(Kecamatan Tidak Diisi)';
+      const desa = r.desa || '(Desa Tidak Diisi)';
+      const poktan = r.kelompok_tani || '(Kelompok Tani Tidak Diisi)';
+
+      tree[prov] = tree[prov] || {};
+      tree[prov][kab] = tree[prov][kab] || {};
+      tree[prov][kab][kec] = tree[prov][kab][kec] || {};
+      tree[prov][kab][kec][desa] = tree[prov][kab][kec][desa] || {};
+      tree[prov][kab][kec][desa][poktan] = tree[prov][kab][kec][desa][poktan] || [];
+      tree[prov][kab][kec][desa][poktan].push(r);
+    });
+
+    function sumStats(list) {
+      const poktanSet = new Set();
+      let target = 0, realisasi = 0;
+      list.forEach(item => {
+        if (item.kelompok_tani) poktanSet.add(item.kelompok_tani);
+        target += item.target_fisik || 0;
+        realisasi += item.realisasi_fisik || 0;
+      });
+      return { count: list.length, poktanCount: poktanSet.size, target, realisasi };
+    }
+
+    function flattenNode(obj) {
+      if (Array.isArray(obj)) return obj;
+      return Object.values(obj).flatMap(flattenNode);
+    }
+
+    let html = '';
+    Object.entries(tree).forEach(([prov, kabs], pIdx) => {
+      const pStats = sumStats(flattenNode(kabs));
+      html += `
+        <div class="mb-2">
+          <div class="tree-header" data-bs-toggle="collapse" data-bs-target="#prov-${pIdx}">
+            <div><i class="bi bi-map text-success me-2"></i><strong>Provinsi: ${escapeHtml(prov)}</strong></div>
+            <div class="small">
+              <span class="badge bg-success me-1">${pStats.count} Kegiatan</span>
+              <span class="badge bg-secondary me-1">${pStats.poktanCount} Poktan</span>
+              <span class="badge bg-light text-dark border">Target: ${formatNum(pStats.target)} | Realisasi: ${formatNum(pStats.realisasi)}</span>
+            </div>
+          </div>
+          <div class="collapse show tree-node" id="prov-${pIdx}">`;
+
+      Object.entries(kabs).forEach(([kab, kecs], kIdx) => {
+        const kStats = sumStats(flattenNode(kecs));
+        html += `
+          <div class="mb-2">
+            <div class="tree-header" data-bs-toggle="collapse" data-bs-target="#kab-${pIdx}-${kIdx}">
+              <div><i class="bi bi-building text-success me-2"></i><strong>${escapeHtml(kab)}</strong></div>
+              <div class="small">
+                <span class="badge bg-success me-1">${kStats.count} Keg</span>
+                <span class="badge bg-secondary me-1">${kStats.poktanCount} Poktan</span>
+                <span class="badge bg-light text-dark border">T: ${formatNum(kStats.target)} | R: ${formatNum(kStats.realisasi)}</span>
+              </div>
+            </div>
+            <div class="collapse tree-node" id="kab-${pIdx}-${kIdx}">`;
+
+        Object.entries(kecs).forEach(([kec, desas], cIdx) => {
+          const cStats = sumStats(flattenNode(desas));
+          html += `
+            <div class="mb-2">
+              <div class="tree-header" data-bs-toggle="collapse" data-bs-target="#kec-${pIdx}-${kIdx}-${cIdx}">
+                <div><i class="bi bi-signpost text-success me-2"></i>Kec. ${escapeHtml(kec)}</div>
+                <div class="small">
+                  <span class="badge bg-success me-1">${cStats.count} Keg</span>
+                  <span class="badge bg-light text-dark border">T: ${formatNum(cStats.target)} | R: ${formatNum(cStats.realisasi)}</span>
+                </div>
+              </div>
+              <div class="collapse tree-node" id="kec-${pIdx}-${kIdx}-${cIdx}">`;
+
+          Object.entries(desas).forEach(([desa, poktans], dIdx) => {
+            const dStats = sumStats(flattenNode(poktans));
+            html += `
+              <div class="mb-2">
+                <div class="tree-header" data-bs-toggle="collapse" data-bs-target="#desa-${pIdx}-${kIdx}-${cIdx}-${dIdx}">
+                  <div><i class="bi bi-house-door text-success me-2"></i>Desa ${escapeHtml(desa)}</div>
+                  <div class="small">
+                    <span class="badge bg-success me-1">${dStats.count} Keg</span>
+                    <span class="badge bg-light text-dark border">T: ${formatNum(dStats.target)} | R: ${formatNum(dStats.realisasi)}</span>
+                  </div>
+                </div>
+                <div class="collapse tree-node" id="desa-${pIdx}-${kIdx}-${cIdx}-${dIdx}">`;
+
+            Object.entries(poktans).forEach(([poktan, items]) => {
+              html += `
+                <div class="p-2 border rounded bg-white mb-2">
+                  <div class="fw-semibold text-success small mb-1"><i class="bi bi-people-fill me-1"></i>Poktan: ${escapeHtml(poktan)} (${items.length} kegiatan)</div>
+                  <ul class="list-group list-group-flush small">
+                    ${items.map(it => `
+                      <li class="list-group-item px-0 py-1 d-flex justify-content-between align-items-center">
+                        <span><strong>[${escapeHtml(it.kode_kegiatan)}]</strong> ${escapeHtml(it.nama_kegiatan)} <span class="badge bg-light text-dark border">${escapeHtml(it.jenis_kegiatan)}</span></span>
+                        <button class="btn btn-xs btn-outline-success py-0 px-2" onclick="App.showActivityDetail('${escapeHtml(it._key)}')">Detail</button>
+                      </li>
+                    `).join('')}
+                  </ul>
+                </div>`;
+            });
+
+            html += `</div></div>`;
+          });
+          html += `</div></div>`;
+        });
+        html += `</div></div>`;
+      });
+      html += `</div></div>`;
+    });
+
+    container.innerHTML = html;
+  }
+
+  return { initOrUpdateMap, renderHierarchy };
+})();
+
+
+// js/tables.js - Dynamic DataTables & Summary Aggregations
+const TableManager = (() => {
+  let dtInstance = null;
+
+  function renderMainDataTable(records, rawColumns) {
+    const tableEl = document.getElementById('mainDataTable');
+    if (!tableEl) return;
+
+    if ($.fn.DataTable.isDataTable('#mainDataTable')) {
+      $('#mainDataTable').DataTable().destroy();
+    }
+
+    const colsToShow = (rawColumns && rawColumns.length > 0)
+      ? rawColumns
+      : ['kode_kegiatan', 'tahun_anggaran', 'jenis_kegiatan', 'nama_kegiatan', 'kabupaten_kota', 'kecamatan', 'desa', 'kelompok_tani', 'target_fisik', 'realisasi_fisik', 'status_kegiatan'];
+
+    const thead = tableEl.querySelector('thead');
+    const tbody = tableEl.querySelector('tbody');
+
+    thead.innerHTML = `<tr>
+      ${colsToShow.map(c => `<th>${escapeHtml(c)}</th>`).join('')}
+      <th class="no-print">Aksi</th>
+    </tr>`;
+
+    tbody.innerHTML = records.map(r => {
+      const cells = colsToShow.map(c => {
+        const val = (r.raw && r.raw[c] !== undefined) ? r.raw[c] : (r[c] !== undefined ? r[c] : '');
+        return `<td>${escapeHtml(String(val ?? ''))}</td>`;
+      }).join('');
+      return `<tr>
+        ${cells}
+        <td class="no-print">
+          <button class="btn btn-sm btn-outline-success" onclick="App.showActivityDetail('${escapeHtml(r._key)}')">
+            <i class="bi bi-eye"></i> Detail
+          </button>
+        </td>
+      </tr>`;
+    }).join('');
+
+    dtInstance = $('#mainDataTable').DataTable({
+      pageLength: 15,
+      lengthMenu: [10, 15, 25, 50, 100],
+      scrollX: true,
+      language: {
+        search: 'Cari cepat:',
+        lengthMenu: 'Tampilkan _MENU_ baris',
+        info: 'Menampilkan _START_ - _END_ dari _TOTAL_ data',
+        infoEmpty: 'Tidak ada data tersedia',
+        zeroRecords: 'Data tidak ditemukan',
+        paginate: { first: 'Awal', last: 'Akhir', next: 'Lanjut', previous: 'Kembali' }
+      }
+    });
+  }
+
+  function renderProgresTable(records) {
+    const tbody = document.getElementById('progresTableBody');
+    if (!tbody) return;
+    if (records.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="13" class="text-center text-muted py-4">Belum ada data kegiatan aktif.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = records.map(r => {
+      const target = r.target_fisik ?? 0;
+      const real = r.realisasi_fisik ?? 0;
+      const persenReal = target > 0 ? ((real / target) * 100) : 0;
+      const sisaTarget = Math.max(0, target - real);
+      const progFisikVal = (r.progres_fisik_persen !== null && r.progres_fisik_persen !== undefined && !isNaN(r.progres_fisik_persen))
+        ? Number(r.progres_fisik_persen)
+        : persenReal;
+
+      const hasAnggaran = r.nilai_anggaran !== null && r.nilai_anggaran > 0;
+      const hasRealAnggaran = r.nilai_realisasi_anggaran !== null;
+      const persenAnggaran = (hasAnggaran && hasRealAnggaran) ? ((r.nilai_realisasi_anggaran / r.nilai_anggaran) * 100) : null;
+      const sisaAnggaran = (hasAnggaran && hasRealAnggaran) ? Math.max(0, r.nilai_anggaran - r.nilai_realisasi_anggaran) : null;
+
+      return `<tr>
+        <td class="fw-semibold">${escapeHtml(r.kode_kegiatan)}</td>
+        <td>${escapeHtml(r.nama_kegiatan)}</td>
+        <td><span class="badge bg-success">${escapeHtml(r.jenis_kegiatan)}</span></td>
+        <td class="text-end">${formatNum(target)}</td>
+        <td class="text-end">${formatNum(real)}</td>
+        <td class="text-end fw-bold text-success">${persenReal.toFixed(2)}%</td>
+        <td class="text-end">${formatNum(sisaTarget)}</td>
+        <td class="text-end fw-semibold text-primary">${progFisikVal.toFixed(2)}%</td>
+        <td class="text-end">${hasAnggaran ? formatCurrency(r.nilai_anggaran) : '-'}</td>
+        <td class="text-end">${hasRealAnggaran ? formatCurrency(r.nilai_realisasi_anggaran) : '-'}</td>
+        <td class="text-end">${persenAnggaran !== null ? persenAnggaran.toFixed(2) + '%' : '-'}</td>
+        <td class="text-end">${sisaAnggaran !== null ? formatCurrency(sisaAnggaran) : '-'}</td>
+        <td><span class="badge bg-light text-dark border">${escapeHtml(r.status_kegiatan || '-')}</span></td>
+      </tr>`;
+    }).join('');
+  }
+
+  function renderRekapitulasi(records, groupByField) {
+    const tbody = document.getElementById('rekapTableBody');
+    if (!tbody) return;
+    if (records.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="10" class="text-center text-muted py-4">Belum ada data untuk direkapitulasi.</td></tr>';
+      return;
+    }
+
+    const groups = {};
+    records.forEach(r => {
+      const key = String(r[groupByField] || '(Tidak Diisi)').trim();
+      if (!groups[key]) {
+        groups[key] = {
+          label: key,
+          count: 0,
+          lokasiSet: new Set(),
+          poktanSet: new Set(),
+          target: 0,
+          realisasi: 0,
+          anggaran: 0,
+          realAnggaran: 0,
+          hasAnggaran: false,
+          hasRealAnggaran: false,
+          progresSum: 0,
+          progresCount: 0
+        };
+      }
+      const g = groups[key];
+      g.count++;
+      const lok = [r.kabupaten_kota, r.kecamatan, r.desa].filter(Boolean).join('-');
+      if (lok) g.lokasiSet.add(lok);
+      if (r.kelompok_tani) g.poktanSet.add(r.kelompok_tani);
+      g.target += r.target_fisik || 0;
+      g.realisasi += r.realisasi_fisik || 0;
+      if (r.nilai_anggaran !== null) {
+        g.anggaran += r.nilai_anggaran;
+        g.hasAnggaran = true;
+      }
+      if (r.nilai_realisasi_anggaran !== null) {
+        g.realAnggaran += r.nilai_realisasi_anggaran;
+        g.hasRealAnggaran = true;
+      }
+      const p = r.progres_fisik_persen !== null ? r.progres_fisik_persen : (r.target_fisik > 0 && r.realisasi_fisik !== null ? (r.realisasi_fisik / r.target_fisik) * 100 : null);
+      if (p !== null) {
+        g.progresSum += p;
+        g.progresCount++;
+      }
+    });
+
+    const rows = Object.values(groups).sort((a, b) => b.count - a.count);
+    tbody.innerHTML = rows.map(g => {
+      const persenReal = g.target > 0 ? ((g.realisasi / g.target) * 100).toFixed(2) + '%' : '0.00%';
+      const persenAng = (g.hasAnggaran && g.anggaran > 0 && g.hasRealAnggaran) ? ((g.realAnggaran / g.anggaran) * 100).toFixed(2) + '%' : '-';
+      const avgFisik = g.progresCount > 0 ? (g.progresSum / g.progresCount).toFixed(2) + '%' : '-';
+      return `<tr>
+        <td class="fw-semibold">${escapeHtml(g.label)}</td>
+        <td class="text-end">${g.count}</td>
+        <td class="text-end">${g.lokasiSet.size}</td>
+        <td class="text-end">${g.poktanSet.size}</td>
+        <td class="text-end">${formatNum(g.target)}</td>
+        <td class="text-end">${formatNum(g.realisasi)}</td>
+        <td class="text-end fw-bold text-success">${persenReal}</td>
+        <td class="text-end">${g.hasAnggaran ? formatCurrency(g.anggaran) : '-'}</td>
+        <td class="text-end">${g.hasRealAnggaran ? formatCurrency(g.realAnggaran) : '-'}</td>
+        <td class="text-end">${persenAng} / ${avgFisik}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  return { renderMainDataTable, renderProgresTable, renderRekapitulasi };
+})();
+
+
+// js/reports.js - Report Generator, Excel Export & jsPDF Export
+const ReportManager = (() => {
+  function exportRecordsToExcel(records, rawColumns, fileName = 'ekspor-aspek-irigasi.xlsx') {
+    if (!records || records.length === 0) {
+      alert('Tidak ada data untuk diekspor.');
+      return;
+    }
+    const rows = records.map(r => {
+      if (rawColumns && rawColumns.length > 0 && r.raw) {
+        const obj = {};
+        rawColumns.forEach(c => obj[c] = r.raw[c] ?? '');
+        return obj;
+      }
+      return {
+        Kode_Kegiatan: r.kode_kegiatan,
+        Tahun_Anggaran: r.tahun_anggaran,
+        Jenis_Kegiatan: r.jenis_kegiatan,
+        Nama_Kegiatan: r.nama_kegiatan,
+        Provinsi: r.provinsi,
+        Kabupaten_Kota: r.kabupaten_kota,
+        Kecamatan: r.kecamatan,
+        Desa: r.desa,
+        Kelompok_Tani: r.kelompok_tani,
+        Target_Fisik: r.target_fisik,
+        Realisasi_Fisik: r.realisasi_fisik,
+        Nilai_Anggaran: r.nilai_anggaran,
+        Nilai_Realisasi_Anggaran: r.nilai_realisasi_anggaran,
+        Status_Kegiatan: r.status_kegiatan
+      };
+    });
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.json_to_sheet(rows);
+    XLSX.utils.book_append_sheet(wb, ws, 'Data_Irigasi');
+    XLSX.writeFile(wb, fileName);
+  }
+
+  function exportTableToPDF(title, headers, bodyRows, fileName = 'laporan-aspek-irigasi.pdf') {
+    if (!bodyRows || bodyRows.length === 0) {
+      alert('Tidak ada data laporan untuk dicetak ke PDF.');
+      return;
+    }
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+    doc.setFontSize(14);
+    doc.setTextColor(27, 94, 32);
+    doc.text('ASPEK IRIGASI BPLIP PALEMBANG', 14, 15);
+    doc.setFontSize(11);
+    doc.setTextColor(40, 40, 40);
+    doc.text(title, 14, 22);
+    doc.setFontSize(8.5);
+    doc.setTextColor(110, 110, 110);
+    doc.text(`Dicetak pada: ${new Date().toLocaleString('id-ID')} | Total Baris: ${bodyRows.length}`, 14, 27);
+
+    doc.autoTable({
+      startY: 31,
+      head: [headers],
+      body: bodyRows,
+      styles: { fontSize: 7.5, cellPadding: 2 },
+      headStyles: { fillColor: [27, 94, 32], textColor: 255 },
+      alternateRowStyles: { fillColor: [242, 248, 243] }
+    });
+    doc.save(fileName);
+  }
+
+  function buildReportData(reportType, records) {
+    switch (reportType) {
+      case 'ALL':
+        return {
+          title: 'Laporan Seluruh Kegiatan Irigasi Pertanian',
+          headers: ['Kode', 'TA', 'Jenis', 'Nama Kegiatan', 'Kab/Kota', 'Kecamatan', 'Desa', 'Poktan', 'Target', 'Realisasi', 'Status'],
+          rows: records.map(r => [r.kode_kegiatan, r.tahun_anggaran, r.jenis_kegiatan, r.nama_kegiatan, r.kabupaten_kota, r.kecamatan, r.desa, r.kelompok_tani, formatNum(r.target_fisik), formatNum(r.realisasi_fisik), r.status_kegiatan])
+        };
+      case 'BY_JENIS':
+      case 'BY_KABUPATEN':
+      case 'BY_KECAMATAN':
+      case 'BY_DESA':
+      case 'BY_TAHUN': {
+        const fieldMap = {
+          BY_JENIS: ['jenis_kegiatan', 'Jenis Kegiatan'],
+          BY_KABUPATEN: ['kabupaten_kota', 'Kabupaten/Kota'],
+          BY_KECAMATAN: ['kecamatan', 'Kecamatan'],
+          BY_DESA: ['desa', 'Desa'],
+          BY_TAHUN: ['tahun_anggaran', 'Tahun Anggaran']
+        };
+        const [field, label] = fieldMap[reportType];
+        const grp = {};
+        records.forEach(r => {
+          const k = String(r[field] || '(Tidak Diisi)');
+          grp[k] = grp[k] || { count: 0, target: 0, real: 0, ang: 0 };
+          grp[k].count++;
+          grp[k].target += r.target_fisik || 0;
+          grp[k].real += r.realisasi_fisik || 0;
+          grp[k].ang += r.nilai_anggaran || 0;
+        });
+        return {
+          title: `Laporan Kegiatan Berdasarkan ${label}`,
+          headers: [label, 'Jumlah Kegiatan', 'Total Target', 'Total Serapan Alokasi', '% Serapan Alokasi', 'Total Anggaran'],
+          rows: Object.entries(grp).map(([k, v]) => [
+            k, v.count, formatNum(v.target), formatNum(v.real),
+            v.target > 0 ? ((v.real / v.target) * 100).toFixed(2) + '%' : '0%',
+            v.ang > 0 ? formatCurrency(v.ang) : '-'
+          ])
+        };
+      }
+      case 'TARGET_REALISASI':
+      case 'PROGRES_KEGIATAN':
+      case 'PROGRES_FISIK':
+        return {
+          title: 'Laporan Target, Realisasi & Progres Fisik Kegiatan',
+          headers: ['Kode', 'Nama Kegiatan', 'Jenis', 'Target', 'Serapan Alokasi', '% Serapan Alokasi', 'Sisa Target', 'Progres Fisik (%)', 'Status'],
+          rows: records.map(r => {
+            const t = r.target_fisik || 0;
+            const rl = r.realisasi_fisik || 0;
+            const pct = t > 0 ? ((rl / t) * 100).toFixed(2) + '%' : '0%';
+            return [r.kode_kegiatan, r.nama_kegiatan, r.jenis_kegiatan, formatNum(t), formatNum(rl), pct, formatNum(Math.max(0, t - rl)), (r.progres_fisik_persen ?? pct), r.status_kegiatan];
+          })
+        };
+      case 'ANGGARAN':
+      case 'REKAP_NILAI':
+        return {
+          title: 'Laporan Nilai Anggaran dan Realisasi Anggaran',
+          headers: ['Kode', 'Nama Kegiatan', 'Jenis', 'Kab/Kota', 'Nilai Anggaran', 'Realisasi Anggaran', '% Serapan', 'Sisa Anggaran'],
+          rows: records.map(r => {
+            const a = r.nilai_anggaran || 0;
+            const ra = r.nilai_realisasi_anggaran || 0;
+            const pct = a > 0 ? ((ra / a) * 100).toFixed(2) + '%' : '-';
+            return [r.kode_kegiatan, r.nama_kegiatan, r.jenis_kegiatan, r.kabupaten_kota, a > 0 ? formatCurrency(a) : '-', ra > 0 ? formatCurrency(ra) : '-', pct, a > 0 ? formatCurrency(Math.max(0, a - ra)) : '-'];
+          })
+        };
+      case 'KUALITAS_DATA': {
+        const bad = records.filter(r => !r._isValid);
+        return {
+          title: 'Laporan Kualitas dan Validasi Data Excel',
+          headers: ['Baris Excel', 'Kode Kegiatan', 'Nama Kegiatan', 'Kab/Kota', 'Temuan Masalah'],
+          rows: bad.map(r => [r._rowNum, r.kode_kegiatan || '(Kosong)', r.nama_kegiatan || '(Kosong)', r.kabupaten_kota || '(Kosong)', (r._issues || []).join('; ')])
+        };
+      }
+      default:
+        return { title: 'Laporan Kegiatan', headers: [], rows: [] };
+    }
+  }
+
+  return { exportRecordsToExcel, exportTableToPDF, buildReportData };
+})();
+
+
+// js/dashboard.js - KPI Stat Cards & Data Quality Renderer
+const DashboardRenderer = (() => {
+  function renderStats(records) {
+    const uniq = (f) => new Set(records.map(r => String(r[f] || '').trim()).filter(Boolean)).size;
+    const total = uniq('nama_kegiatan');
+    const sumTargetByType = (type) => records
+      .filter(r => String(r.jenis_kegiatan).trim().toUpperCase().includes(type))
+      .reduce((sum, r) => sum + (typeof r.target_fisik === 'number' && !isNaN(r.target_fisik) ? r.target_fisik : 0), 0);
+
+    const opjit = sumTargetByType('OPJIT');
+    const irpom = sumTargetByType('IRPOM');
+    const irpip = sumTargetByType('IRPIP');
+    const bangkor = sumTargetByType('BANGKOR');
+
+    const totProv = uniq('provinsi');
+    const totKab = uniq('kabupaten_kota');
+    const totKec = uniq('kecamatan');
+    const totDesa = uniq('desa');
+    const totPoktan = records.length;
+
+    const totTarget = records.reduce((s, r) => s + (r.target_fisik || 0), 0);
+    const totReal = records.reduce((s, r) => s + (r.realisasi_fisik || 0), 0);
+    const hasAnggaran = records.some(r => r.nilai_anggaran !== null && r.nilai_anggaran > 0);
+    const totAnggaran = records.reduce((s, r) => s + (r.nilai_anggaran || 0), 0);
+
+    const cards = [
+      { label: 'Total Kegiatan', val: formatNum(total), sub: 'Jumlah Kegiatan Aspek Irigasi', icon: 'bi-clipboard-data' },
+      { label: 'Total OPJIT', val: formatNum(opjit), sub: 'Akumulasi Target_Fisik jenis OPJIT', icon: 'bi-water' },
+      { label: 'Total IRPOM', val: formatNum(irpom), sub: 'Akumulasi Target_Fisik jenis IRPOM', icon: 'bi-gear-wide-connected' },
+      { label: 'Total IRPIP', val: formatNum(irpip), sub: 'Akumulasi Target_Fisik jenis IRPIP', icon: 'bi-diagram-3' },
+      { label: 'Total BANGKOR', val: formatNum(bangkor), sub: 'Akumulasi Target_Fisik jenis BANGKOR', icon: 'bi-bricks' },
+      { label: 'Total Provinsi', val: formatNum(totProv), sub: 'Cakupan provinsi', icon: 'bi-globe-asia-australia' },
+      { label: 'Total Kab/Kota', val: formatNum(totKab), sub: 'Cakupan Kabupaten/Kota', icon: 'bi-building' },
+      { label: 'Total Kecamatan', val: formatNum(totKec), sub: 'Cakupan kecamatan', icon: 'bi-signpost-split' },
+      { label: 'Total Desa', val: formatNum(totDesa), sub: 'Lokasi desa/kelurahan', icon: 'bi-house-door' },
+      { label: 'Total Poktan', val: formatNum(totPoktan), sub: 'Jumlah Poktan Penerima Manfaat', icon: 'bi-people' },
+      { label: 'Total Target', val: formatNum(totTarget), sub: 'Akumulasi target fisik', icon: 'bi-bullseye' },
+      { label: 'Total Realisasi', val: formatNum(totReal), sub: totTarget > 0 ? `${((totReal/totTarget)*100).toFixed(1)}% dari target` : 'Belum ada target', icon: 'bi-check2-circle' },
+      { label: 'Nilai Anggaran', val: hasAnggaran ? formatCurrency(totAnggaran) : 'Tidak Tersedia', sub: hasAnggaran ? 'Total pagu tercatat' : 'Kolom anggaran kosong', icon: 'bi-cash-stack' }
+    ];
+
+    const grid = document.getElementById('kpiCardsGrid');
+    if (!grid) return;
+    grid.innerHTML = cards.map(c => `
+      <div class="col-6 col-md-4 col-xl-3">
+        <div class="stat-card">
+          <div class="d-flex justify-content-between align-items-start">
+            <div class="stat-label">${c.label}</div>
+            <i class="bi ${c.icon} text-success fs-5"></i>
+          </div>
+          <div class="stat-value">${c.val}</div>
+          <div class="stat-sub">${c.sub}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderQualitySection(records) {
+    const total = records.length;
+    const validList = records.filter(r => r._isValid);
+    const invalidList = records.filter(r => !r._isValid);
+    const incompleteList = records.filter(r => !r.provinsi || !r.kecamatan || !r.desa || !r.kelompok_tani || r.realisasi_fisik === null);
+    const completeness = total > 0 ? ((validList.length / total) * 100).toFixed(1) : '0.0';
+
+    const setEl = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    setEl('dqValidCount', formatNum(validList.length));
+    setEl('dqIncompleteCount', formatNum(incompleteList.length));
+    setEl('dqInvalidCount', formatNum(invalidList.length));
+    setEl('dqCompletenessPct', completeness + '%');
+
+    const tbody = document.getElementById('dqIssuesBody');
+    if (!tbody) return;
+    if (invalidList.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" class="text-center text-success py-3"><i class="bi bi-check-circle me-1"></i> Tidak ditemukan kesalahan validasi pada data aktif.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = invalidList.map(r => `
+      <tr>
+        <td>${r._rowNum || '-'}</td>
+        <td class="fw-semibold">${escapeHtml(r.kode_kegiatan || '(Kosong)')}</td>
+        <td>${escapeHtml(r.nama_kegiatan || '(Kosong)')}</td>
+        <td>${escapeHtml(r.kabupaten_kota || '(Kosong)')}</td>
+        <td class="text-danger small">${escapeHtml((r._issues || []).join('; '))}</td>
+      </tr>
+    `).join('');
+  }
+
+  function renderDocumentationSection(records) {
+    const container = document.getElementById('dokumentasiGrid');
+    if (!container) return;
+
+    const withDocs = records.filter(r => r.url_dokumentasi && r.url_dokumentasi.trim() !== '');
+    if (withDocs.length === 0) {
+      container.innerHTML = `
+        <div class="col-12">
+          <div class="empty-state-box">
+            <i class="bi bi-images fs-1 text-muted"></i>
+            <h6 class="mt-2 fw-bold">Dokumentasi Belum Tersedia</h6>
+            <p class="text-muted small mb-0">File Excel aktif tidak memiliki kolom URL foto/dokumentasi atau seluruh baris URL dokumentasi masih kosong.</p>
+          </div>
+        </div>`;
+      return;
+    }
+
+    container.innerHTML = withDocs.map(r => {
+      const isImg = /\.(jpg|jpeg|png|webp|gif)(\?.*)?$/i.test(r.url_dokumentasi);
+      return `
+        <div class="col-md-6 col-lg-4">
+          <div class="panel-card h-100 d-flex flex-column">
+            ${isImg ? `<img src="${escapeHtml(r.url_dokumentasi)}" alt="Dokumentasi" class="img-fluid rounded mb-2" style="max-height:180px;object-fit:cover;" onerror="this.style.display='none'">` : ''}
+            <div class="fw-bold text-success">${escapeHtml(r.nama_kegiatan)}</div>
+            <div class="small text-muted mb-1"><i class="bi bi-geo-alt"></i> ${escapeHtml(r.desa)}, ${escapeHtml(r.kecamatan)}, ${escapeHtml(r.kabupaten_kota)}</div>
+            <div class="small text-muted mb-2"><i class="bi bi-calendar"></i> ${escapeHtml(r.tanggal_update || r.tanggal_mulai || '-')}</div>
+            <p class="small flex-grow-1">${escapeHtml(r.keterangan || 'Tidak ada keterangan tambahan.')}</p>
+            <a href="${escapeHtml(r.url_dokumentasi)}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-success mt-2">
+              <i class="bi bi-box-arrow-up-right me-1"></i> Buka Tautan Dokumentasi
+            </a>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  return { renderStats, renderQualitySection, renderDocumentationSection };
+})();
+
+
+// js/app.js - Main Application Controller
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function formatNum(n) {
+  if (n === null || n === undefined || isNaN(n)) return '0';
+  return Number(n).toLocaleString('id-ID', { maximumFractionDigits: 2 });
+}
+
+function formatCurrency(n) {
+  if (n === null || n === undefined || isNaN(n)) return '-';
+  return 'Rp ' + Number(n).toLocaleString('id-ID', { maximumFractionDigits: 0 });
+}
+
+const App = (() => {
+  let activeRecords = [];
+  let rawColumns = [];
+  let metaInfo = {
+    fileName: 'Belum ada file Excel diunggah',
+    lastUpdated: '-',
+    sheetCount: 0,
+    totalRows: 0,
+    validRows: 0,
+    invalidRows: 0,
+    status: 'Menunggu Unggahan Excel'
+  };
+
+  let pendingWorkbook = null;
+  let pendingValidation = null;
+  let currentReportData = { title: '', headers: [], rows: [] };
+  let settings = StorageManager.getSettings();
+
+  function setLoading(show, text = 'Memproses data...') {
+    const ov = document.getElementById('loadingOverlay');
+    const tx = document.getElementById('loadingText');
+    if (tx) tx.textContent = text;
+    if (ov) ov.style.display = show ? 'flex' : 'none';
+  }
+
+  function showToast(message, type = 'success') {
+    const container = document.getElementById('toastContainer');
+    if (!container) return;
+    const bg = type === 'danger' ? 'bg-danger' : (type === 'warning' ? 'bg-warning text-dark' : 'bg-success');
+    const id = 'toast-' + Date.now();
+    container.insertAdjacentHTML('beforeend', `
+      <div id="${id}" class="toast align-items-center text-white ${bg} border-0 show mb-2" role="alert">
+        <div class="d-flex">
+          <div class="toast-body">${escapeHtml(message)}</div>
+          <button type="button" class="btn-close btn-close-white me-2 m-auto" onclick="document.getElementById('${id}').remove()"></button>
+        </div>
+      </div>
+    `);
+    setTimeout(() => {
+      const el = document.getElementById(id);
+      if (el) el.remove();
+    }, 4500);
+  }
+
+  function applyRoleAccessControl() {
+    const role = settings.role || 'ADMIN';
+    document.getElementById('currentRoleBadge').textContent = role;
+    document.getElementById('settingRoleSelect').value = role;
+    document.getElementById('settingUserName').value = settings.userName || '';
+
+    const adminOnlyEls = document.querySelectorAll('.role-admin-only');
+    adminOnlyEls.forEach(el => {
+      el.style.display = (role === 'ADMIN') ? '' : 'none';
+    });
+
+    const inputProgressNav = document.querySelector('[data-section="sec-input-progres"]');
+    if (inputProgressNav) {
+      inputProgressNav.style.display = (role === 'ADMIN' || role === 'OPERATOR') ? '' : 'none';
+    }
+  }
+
+  function switchSection(sectionId) {
+    document.querySelectorAll('.content-section').forEach(sec => sec.classList.add('d-none'));
+    const target = document.getElementById(sectionId);
+    if (target) target.classList.remove('d-none');
+
+    document.querySelectorAll('.sidebar-link').forEach(link => {
+      link.classList.toggle('active', link.getAttribute('data-section') === sectionId);
+    });
+
+    // Close mobile sidebar
+    document.getElementById('sidebarMenu').classList.remove('open');
+    document.getElementById('sidebarBackdrop').classList.remove('show');
+
+    if (sectionId === 'sec-peta') {
+      const filtered = getFilteredRecords();
+      MapHierarchyManager.initOrUpdateMap(filtered);
+    }
+  }
+
+  function getFilteredRecords() {
+    let base = [...activeRecords];
+    if (settings.activeYear && settings.activeYear !== 'SEMUA') {
+      base = base.filter(r => String(r.tahun_anggaran) === String(settings.activeYear));
+    }
+    return FilterManager.apply(base);
+  }
+
+  function populateFilterDropdowns() {
+    const fillSelect = (id, values, defaultLabel) => {
+      const sel = document.getElementById(id);
+      if (!sel) return;
+      const prev = sel.value;
+      sel.innerHTML = `<option value="">${defaultLabel}</option>` +
+        values.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+      if (values.includes(prev)) sel.value = prev;
+    };
+
+    const fillSelectClass = (cls, values, defaultLabel, currentStateVal) => {
+      document.querySelectorAll('.' + cls).forEach(sel => {
+        const prev = currentStateVal !== undefined ? currentStateVal : sel.value;
+        sel.innerHTML = `<option value="">${defaultLabel}</option>` +
+          values.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+        if (prev && values.includes(prev)) sel.value = prev;
+        else sel.value = '';
+      });
+    };
+
+    const years = FilterManager.getUniqueValues(activeRecords, 'tahun_anggaran');
+    fillSelect('filterTahun', years, 'Semua Tahun Anggaran');
+    fillSelect('filterJenis', FilterManager.getUniqueValues(activeRecords, 'jenis_kegiatan'), 'Semua Jenis Kegiatan');
+    fillSelect('filterProvinsi', FilterManager.getUniqueValues(activeRecords, 'provinsi'), 'Semua Provinsi');
+    fillSelect('filterKabupaten', FilterManager.getUniqueValues(activeRecords, 'kabupaten_kota'), 'Semua Kabupaten/Kota');
+    fillSelect('filterKecamatan', FilterManager.getUniqueValues(activeRecords, 'kecamatan'), 'Semua Kecamatan');
+    fillSelect('filterDesa', FilterManager.getUniqueValues(activeRecords, 'desa'), 'Semua Desa');
+    if (document.getElementById('filterTahun')) document.getElementById('filterTahun').value = FilterManager.state.tahun || '';
+    if (document.getElementById('filterJenis')) document.getElementById('filterJenis').value = FilterManager.state.jenis || '';
+    if (document.getElementById('filterProvinsi')) document.getElementById('filterProvinsi').value = FilterManager.state.provinsi || '';
+    if (document.getElementById('filterKabupaten')) document.getElementById('filterKabupaten').value = FilterManager.state.kabupaten || '';
+    if (document.getElementById('filterKecamatan')) document.getElementById('filterKecamatan').value = FilterManager.state.kecamatan || '';
+    if (document.getElementById('filterDesa')) document.getElementById('filterDesa').value = FilterManager.state.desa || '';
+
+    fillSelectClass('sync-filter-tahun', years, 'Semua Tahun Anggaran', FilterManager.state.tahun);
+    fillSelectClass('sync-filter-jenis', FilterManager.getUniqueValues(activeRecords, 'jenis_kegiatan'), 'Semua Jenis Kegiatan', FilterManager.state.jenis);
+    fillSelectClass('sync-filter-provinsi', FilterManager.getUniqueValues(activeRecords, 'provinsi'), 'Semua Provinsi', FilterManager.state.provinsi);
+    fillSelectClass('sync-filter-kabupaten', FilterManager.getUniqueValues(activeRecords, 'kabupaten_kota'), 'Semua Kabupaten/Kota', FilterManager.state.kabupaten);
+    fillSelectClass('sync-filter-kecamatan', FilterManager.getUniqueValues(activeRecords, 'kecamatan'), 'Semua Kecamatan', FilterManager.state.kecamatan);
+    fillSelectClass('sync-filter-desa', FilterManager.getUniqueValues(activeRecords, 'desa'), 'Semua Desa', FilterManager.state.desa);
+
+    // Header global year selector
+    const headerYearSel = document.getElementById('headerYearSelect');
+    if (headerYearSel) {
+      headerYearSel.innerHTML = `<option value="SEMUA">Semua Tahun</option>` +
+        years.map(y => `<option value="${escapeHtml(y)}">${escapeHtml(y)}</option>`).join('');
+      headerYearSel.value = settings.activeYear || 'SEMUA';
+    }
+
+    // Input Progres dropdown
+    const progCodeSel = document.getElementById('progSelectKode');
+    if (progCodeSel) {
+      progCodeSel.innerHTML = `<option value="">-- Pilih Kode Kegiatan --</option>` +
+        activeRecords.map(r => `<option value="${escapeHtml(r._key)}">${escapeHtml(r.kode_kegiatan)} - ${escapeHtml(r.nama_kegiatan)}</option>`).join('');
+    }
+  }
+
+  function updateHeaderMetadata(displayedCount) {
+    document.getElementById('metaFileName').textContent = metaInfo.fileName;
+    document.getElementById('metaLastUpdated').textContent = metaInfo.lastUpdated;
+    document.getElementById('metaSourceStatus').textContent = metaInfo.status;
+    document.getElementById('metaDisplayedCount').textContent = `${formatNum(displayedCount)} / ${formatNum(activeRecords.length)} baris`;
+
+    // Update ringkasan pada halaman Import Excel
+    const setEl = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    setEl('impStatFileName', metaInfo.fileName);
+    setEl('impStatUploadTime', metaInfo.lastUpdated);
+    setEl('impStatSheetCount', metaInfo.sheetCount);
+    setEl('impStatTotalRows', metaInfo.totalRows);
+    setEl('impStatValidRows', metaInfo.validRows);
+    setEl('impStatInvalidRows', metaInfo.invalidRows);
+    setEl('impStatStatus', metaInfo.status);
+  }
+
+  function refreshAllViews() {
+    const filtered = getFilteredRecords();
+    updateHeaderMetadata(filtered.length);
+
+    const hasData = activeRecords.length > 0;
+    document.getElementById('emptyDashboardBanner').classList.toggle('d-none', hasData);
+
+    DashboardRenderer.renderStats(filtered);
+    ChartManager.renderAll(filtered);
+    TableManager.renderMainDataTable(filtered, rawColumns);
+    MapHierarchyManager.renderHierarchy(filtered);
+    if (!document.getElementById('sec-peta').classList.contains('d-none')) {
+      MapHierarchyManager.initOrUpdateMap(filtered);
+    }
+    TableManager.renderProgresTable(filtered);
+
+    const rekapGroup = document.getElementById('rekapGroupSelect')?.value || 'jenis_kegiatan';
+    TableManager.renderRekapitulasi(filtered, rekapGroup);
+
+    DashboardRenderer.renderQualitySection(filtered);
+    DashboardRenderer.renderDocumentationSection(filtered);
+    generateReportPreview();
+  }
+
+  // Handle File Selection / Drop
+  async function handleExcelFileSelected(file) {
+    if (!file) return;
+    if (settings.role !== 'ADMIN') {
+      showToast('Akses ditolak: Hanya ADMIN yang dapat mengunggah file Excel.', 'danger');
+      return;
+    }
+
+    const ext = file.name.split('.').pop().toLowerCase();
+    if (!['xlsx', 'xls'].includes(ext)) {
+      showToast('Format file tidak didukung. Gunakan .xlsx atau .xls', 'danger');
+      return;
+    }
+
+    setLoading(true, 'Membaca struktur sheet dan kolom Excel...');
+    try {
+      pendingWorkbook = await ExcelImporter.readWorkbookFile(file);
+      const sheetSel = document.getElementById('importSheetSelect');
+      sheetSel.innerHTML = pendingWorkbook.sheetNames.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+
+      document.getElementById('previewFileName').textContent = file.name;
+      document.getElementById('previewFileSize').textContent = (file.size / 1024).toFixed(1) + ' KB';
+      document.getElementById('previewUploadDate').textContent = new Date().toLocaleString('id-ID');
+      document.getElementById('previewSheetCount').textContent = pendingWorkbook.sheetNames.length;
+
+      runPreviewForSelectedSheet();
+      document.getElementById('excelPreviewPanel').classList.remove('d-none');
+      showToast('File Excel berhasil dibaca. Silakan periksa pratinjau dan pemetaan kolom.');
+    } catch (err) {
+      showToast('Gagal memproses file Excel: ' + err.message, 'danger');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function renderColumnMappingUI(rawCols, detectedMapping) {
+    const container = document.getElementById('columnMappingGrid');
+    if (!container) return;
+    const labels = {
+      kode_kegiatan: 'Kode Kegiatan (Primary Key) *',
+      tahun_anggaran: 'Tahun Anggaran',
+      jenis_kegiatan: 'Jenis Kegiatan (OPJIT/IRPOM/IRPIP/BANGKOR) *',
+      nama_kegiatan: 'Nama Kegiatan *',
+      provinsi: 'Provinsi',
+      kabupaten_kota: 'Kabupaten/Kota *',
+      kecamatan: 'Kecamatan',
+      desa: 'Desa',
+      kelompok_tani: 'Kelompok Tani',
+      target_fisik: 'Target Fisik *',
+      satuan: 'Satuan',
+      realisasi_fisik: 'Realisasi Fisik',
+      nilai_anggaran: 'Nilai Anggaran',
+      nilai_realisasi_anggaran: 'Nilai Realisasi Anggaran',
+      progres_fisik_persen: 'Progres Fisik (%)',
+      status_kegiatan: 'Status Kegiatan',
+      tanggal_mulai: 'Tanggal Mulai',
+      tanggal_update: 'Tanggal Update',
+      latitude: 'Latitude',
+      longitude: 'Longitude',
+      url_dokumentasi: 'URL Dokumentasi',
+      keterangan: 'Keterangan'
+    };
+
+    container.innerHTML = Object.entries(labels).map(([canon, label]) => `
+      <div class="col-md-4 col-lg-3">
+        <label class="form-label small fw-semibold mb-1">${label}</label>
+        <select class="form-select form-select-sm col-map-select" data-canon="${canon}">
+          <option value="">-- Tidak Dipetakan --</option>
+          ${rawCols.map(c => `<option value="${escapeHtml(c)}" ${detectedMapping[canon] === c ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
+        </select>
+      </div>
+    `).join('');
+
+    container.querySelectorAll('.col-map-select').forEach(sel => {
+      sel.addEventListener('change', () => {
+        const updatedMap = {};
+        container.querySelectorAll('.col-map-select').forEach(s => {
+          updatedMap[s.getAttribute('data-canon')] = s.value;
+        });
+        settings.columnMapping = updatedMap;
+        StorageManager.saveSettings(settings);
+        recomputeValidationWithMapping(updatedMap);
+      });
+    });
+  }
+
+  function runPreviewForSelectedSheet() {
+    if (!pendingWorkbook) return;
+    const sheetName = document.getElementById('importSheetSelect').value;
+    const sheetData = pendingWorkbook.sheets[sheetName];
+    if (!sheetData) return;
+
+    const mapping = ExcelImporter.autoDetectMapping(sheetData.columns, settings.columnMapping);
+    renderColumnMappingUI(sheetData.columns, mapping);
+    recomputeValidationWithMapping(mapping);
+  }
+
+  function recomputeValidationWithMapping(mapping) {
+    if (!pendingWorkbook) return;
+    const sheetName = document.getElementById('importSheetSelect').value;
+    const sheetData = pendingWorkbook.sheets[sheetName];
+
+    pendingValidation = ExcelImporter.processAndValidateRows(
+      sheetData.rows,
+      sheetData.columns,
+      mapping,
+      activeRecords
+    );
+
+    const sum = pendingValidation.summary;
+    document.getElementById('prevRowCount').textContent = sum.totalExcel;
+    document.getElementById('prevColCount').textContent = sheetData.columns.length;
+    document.getElementById('prevNewCount').textContent = sum.newCount;
+    document.getElementById('prevChangedCount').textContent = sum.changedCount;
+    document.getElementById('prevUnchangedCount').textContent = sum.unchangedCount;
+    document.getElementById('prevDuplicateCount').textContent = sum.duplicateCount;
+    document.getElementById('prevInvalidCount').textContent = sum.invalidCount;
+
+    // Render sample rows (maks 10 baris pratinjau)
+    const sampleHead = document.getElementById('previewSampleHead');
+    const sampleBody = document.getElementById('previewSampleBody');
+    const cols = sheetData.columns;
+
+    sampleHead.innerHTML = `<tr><th>Status</th><th>Diff</th>${cols.map(c => `<th>${escapeHtml(c)}</th>`).join('')}</tr>`;
+    sampleBody.innerHTML = pendingValidation.records.slice(0, 10).map(r => `
+      <tr class="${r._isValid ? '' : 'table-danger'}">
+        <td>${r._isValid ? '<span class="badge bg-success">Valid</span>' : `<span class="badge bg-danger" title="${escapeHtml(r._issues.join(', '))}">Bermasalah</span>`}</td>
+        <td><span class="badge bg-secondary">${r._diffStatus}</span></td>
+        ${cols.map(c => `<td>${escapeHtml(String(r.raw[c] ?? ''))}</td>`).join('')}
+      </tr>
+    `).join('');
+
+    // Render validation issues in preview
+    const issueListEl = document.getElementById('previewValidationAlerts');
+    if (pendingValidation.issues.length === 0) {
+      issueListEl.innerHTML = '<div class="alert alert-success py-2 small mb-0"><i class="bi bi-check-circle-fill me-1"></i> Seluruh baris lolos validasi struktur dan tipe data.</div>';
+    } else {
+      issueListEl.innerHTML = `
+        <div class="alert alert-warning py-2 small mb-2">
+          <i class="bi bi-exclamation-triangle-fill me-1"></i> Ditemukan <strong>${pendingValidation.issues.length}</strong> baris dengan catatan validasi (tetap dapat diproses tanpa mengubah nilai asli, atau perbaiki Excel terlebih dahulu):
+        </div>
+        <div class="table-responsive" style="max-height:160px;">
+          <table class="table table-sm table-bordered small mb-0">
+            <thead class="table-light"><tr><th>Baris</th><th>Kode</th><th>Masalah</th></tr></thead>
+            <tbody>
+              ${pendingValidation.issues.slice(0, 30).map(i => `<tr><td>${i.rowNum}</td><td>${escapeHtml(i.kode_kegiatan)}</td><td class="text-danger">${escapeHtml(i.masalah)}</td></tr>`).join('')}
+            </tbody>
+          </table>
+        </div>`;
+    }
+  }
+
+  function openConfirmUpdateModal() {
+    if (!pendingValidation) {
+      showToast('Belum ada file Excel yang dipratinjau.', 'warning');
+      return;
+    }
+    const strategy = document.querySelector('input[name="updateStrategy"]:checked')?.value || 'REPLACE';
+    const strategyLabel = {
+      REPLACE: 'GANTI SELURUH DATA',
+      APPEND_NEW: 'TAMBAHKAN DATA BARU SAJA',
+      UPSERT_CHANGED: 'PERBARUI DATA YANG BERUBAH & TAMBAH BARU'
+    }[strategy];
+
+    const s = pendingValidation.summary;
+    document.getElementById('confirmSummaryBody').innerHTML = `
+      <p class="mb-2">Metode Update: <strong class="text-success">${strategyLabel}</strong></p>
+      <ul class="list-group mb-2">
+        <li class="list-group-item d-flex justify-content-between"><span>Total Data Excel</span><strong>${s.totalExcel}</strong></li>
+        <li class="list-group-item d-flex justify-content-between"><span>Data Baru</span><strong class="text-primary">${s.newCount}</strong></li>
+        <li class="list-group-item d-flex justify-content-between"><span>Data Diperbarui</span><strong class="text-warning">${s.changedCount}</strong></li>
+        <li class="list-group-item d-flex justify-content-between"><span>Data Tidak Berubah</span><strong>${s.unchangedCount}</strong></li>
+        <li class="list-group-item d-flex justify-content-between"><span>Data Duplikat</span><strong class="text-danger">${s.duplicateCount}</strong></li>
+        <li class="list-group-item d-flex justify-content-between"><span>Data Bermasalah</span><strong class="text-danger">${s.invalidCount}</strong></li>
+      </ul>
+      <div class="small text-muted">Snapshot data sebelumnya akan otomatis disimpan untuk keperluan rollback/pemulihan.</div>
+    `;
+    const modal = new bootstrap.Modal(document.getElementById('confirmUpdateModal'));
+    modal.show();
+  }
+
+  async function executeConfirmedUpdate() {
+    if (!pendingValidation || !pendingWorkbook) return;
+    const modalEl = document.getElementById('confirmUpdateModal');
+    const modal = bootstrap.Modal.getInstance(modalEl);
+    if (modal) modal.hide();
+
+    setLoading(true, 'Menerapkan pembaruan data ke seluruh dashboard & IndexedDB...');
+    const backupBeforeUpdate = [...activeRecords];
+    const backupMeta = { ...metaInfo };
+    const backupCols = [...rawColumns];
+
+    try {
+      const strategy = document.querySelector('input[name="updateStrategy"]:checked')?.value || 'REPLACE';
+      const updatedList = ExcelImporter.applyUpdateStrategy(strategy, activeRecords, pendingValidation.records);
+
+      const nowStr = new Date().toLocaleString('id-ID');
+      const newMeta = {
+        fileName: pendingWorkbook.fileName,
+        lastUpdated: nowStr,
+        sheetCount: pendingWorkbook.sheetNames.length,
+        totalRows: updatedList.length,
+        validRows: updatedList.filter(r => r._isValid).length,
+        invalidRows: updatedList.filter(r => !r._isValid).length,
+        status: 'Aktif & Terverifikasi'
+      };
+
+      activeRecords = updatedList;
+      rawColumns = pendingValidation.rawColumns;
+      metaInfo = newMeta;
+
+      await StorageManager.saveActiveDataset({
+        records: activeRecords,
+        rawColumns,
+        metaInfo
+      });
+
+      await StorageManager.addHistoryAndSnapshot({
+        fileName: pendingWorkbook.fileName,
+        uploadDate: nowStr,
+        userName: settings.userName || 'Administrator',
+        totalData: pendingValidation.summary.totalExcel,
+        updateType: strategy,
+        newCount: pendingValidation.summary.newCount,
+        changedCount: pendingValidation.summary.changedCount,
+        invalidCount: pendingValidation.summary.invalidCount,
+        status: 'BERHASIL'
+      }, {
+        records: activeRecords,
+        rawColumns,
+        metaInfo
+      });
+
+      pendingWorkbook = null;
+      pendingValidation = null;
+      document.getElementById('excelPreviewPanel').classList.add('d-none');
+      document.getElementById('excelFileInput').value = '';
+
+      populateFilterDropdowns();
+      refreshAllViews();
+      await renderHistoryTable();
+      showToast('Pembaruan data Excel berhasil diterapkan ke seluruh komponen dashboard!');
+      switchSection('sec-dashboard');
+    } catch (err) {
+      // Rollback otomatis jika gagal
+      activeRecords = backupBeforeUpdate;
+      metaInfo = backupMeta;
+      rawColumns = backupCols;
+      refreshAllViews();
+      showToast('Update gagal, sistem melakukan rollback otomatis: ' + err.message, 'danger');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function renderHistoryTable() {
+    const tbody = document.getElementById('historyTableBody');
+    if (!tbody) return;
+    const list = await StorageManager.getAllHistory();
+    if (list.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="10" class="text-center text-muted py-4">Belum ada riwayat pembaruan data Excel.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = list.map(h => `
+      <tr>
+        <td class="fw-semibold">${escapeHtml(h.fileName)}</td>
+        <td>${escapeHtml(h.uploadDate)}</td>
+        <td>${escapeHtml(h.userName)}</td>
+        <td class="text-end">${h.totalData}</td>
+        <td><span class="badge bg-light text-dark border">${escapeHtml(h.updateType)}</span></td>
+        <td class="text-end text-primary">${h.newCount}</td>
+        <td class="text-end text-warning">${h.changedCount}</td>
+        <td class="text-end text-danger">${h.invalidCount}</td>
+        <td><span class="badge bg-success">${escapeHtml(h.status)}</span></td>
+        <td>
+          <button class="btn btn-sm btn-outline-success role-admin-only" onclick="App.restoreFromSnapshot('${escapeHtml(h.snapshotId)}')">
+            <i class="bi bi-arrow-counterclockwise"></i> Pulihkan
+          </button>
+        </td>
+      </tr>
+    `).join('');
+    applyRoleAccessControl();
+  }
+
+  async function restoreFromSnapshot(snapshotId) {
+    if (settings.role !== 'ADMIN') {
+      showToast('Hanya ADMIN yang dapat memulihkan versi data.', 'danger');
+      return;
+    }
+    if (!confirm('Pulihkan dataset dashboard ke versi snapshot ini?')) return;
+
+    setLoading(true, 'Memulihkan versi dataset...');
+    try {
+      const snap = await StorageManager.getSnapshot(snapshotId);
+      if (!snap || !snap.dataset) {
+        throw new Error('Snapshot tidak ditemukan di penyimpanan lokal.');
+      }
+      activeRecords = snap.dataset.records || [];
+      rawColumns = snap.dataset.rawColumns || [];
+      metaInfo = {
+        ...snap.dataset.metaInfo,
+        lastUpdated: new Date().toLocaleString('id-ID') + ' (Dipulihkan)'
+      };
+
+      await StorageManager.saveActiveDataset({ records: activeRecords, rawColumns, metaInfo });
+      populateFilterDropdowns();
+      refreshAllViews();
+      showToast('Versi dataset berhasil dipulihkan!');
+    } catch (err) {
+      showToast('Gagal memulihkan snapshot: ' + err.message, 'danger');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function showActivityDetail(key) {
+    const rec = activeRecords.find(r => String(r._key) === String(key));
+    if (!rec) return;
+    const body = document.getElementById('detailModalBody');
+    const rawEntries = Object.entries(rec.raw || {});
+    body.innerHTML = `
+      <table class="table table-sm table-bordered">
+        <tbody>
+          ${rawEntries.map(([k, v]) => `<tr><th class="bg-light w-35">${escapeHtml(k)}</th><td>${escapeHtml(String(v ?? '-'))}</td></tr>`).join('')}
+        </tbody>
+      </table>
+    `;
+    new bootstrap.Modal(document.getElementById('detailModal')).show();
+  }
+
+  async function handleManualProgressUpdate(e) {
+    e.preventDefault();
+    if (settings.role === 'PIMPINAN') {
+      showToast('Role PIMPINAN hanya memiliki akses baca.', 'danger');
+      return;
+    }
+    const key = document.getElementById('progSelectKode').value;
+    if (!key) {
+      showToast('Pilih kode kegiatan terlebih dahulu.', 'warning');
+      return;
+    }
+    const idx = activeRecords.findIndex(r => String(r._key) === String(key));
+    if (idx === -1) return;
+
+    const realFisik = Number(document.getElementById('progInputRealisasi').value);
+    const realAnggaran = document.getElementById('progInputAnggaran').value !== '' ? Number(document.getElementById('progInputAnggaran').value) : activeRecords[idx].nilai_realisasi_anggaran;
+    const statusBaru = document.getElementById('progInputStatus').value;
+    const ketBaru = document.getElementById('progInputKet').value;
+
+    const rec = { ...activeRecords[idx] };
+    rec.realisasi_fisik = realFisik;
+    if (rec.target_fisik > 0) {
+      rec.progres_fisik_persen = Number(((realFisik / rec.target_fisik) * 100).toFixed(2));
+    }
+    rec.nilai_realisasi_anggaran = realAnggaran;
+    if (statusBaru) rec.status_kegiatan = statusBaru;
+    if (ketBaru) rec.keterangan = ketBaru;
+    rec.tanggal_update = new Date().toISOString().split('T')[0];
+
+    if (rec.raw) {
+      if ('Realisasi_Fisik' in rec.raw) rec.raw['Realisasi_Fisik'] = realFisik;
+      if ('Nilai_Realisasi_Anggaran' in rec.raw && realAnggaran !== null) rec.raw['Nilai_Realisasi_Anggaran'] = realAnggaran;
+      if ('Status_Kegiatan' in rec.raw && statusBaru) rec.raw['Status_Kegiatan'] = statusBaru;
+      if ('Keterangan' in rec.raw && ketBaru) rec.raw['Keterangan'] = ketBaru;
+    }
+
+    activeRecords[idx] = rec;
+    metaInfo.lastUpdated = new Date().toLocaleString('id-ID') + ' (Input Progres)';
+
+    await StorageManager.saveActiveDataset({ records: activeRecords, rawColumns, metaInfo });
+    refreshAllViews();
+    showToast(`Progres kegiatan ${rec.kode_kegiatan} berhasil diperbarui.`);
+  }
+
+  function generateReportPreview() {
+    const type = document.getElementById('reportTypeSelect')?.value || 'ALL';
+    const filtered = getFilteredRecords();
+    currentReportData = ReportManager.buildReportData(type, filtered);
+
+    const titleEl = document.getElementById('reportPreviewTitle');
+    const headEl = document.getElementById('reportPreviewHead');
+    const bodyEl = document.getElementById('reportPreviewBody');
+    if (!titleEl || !headEl || !bodyEl) return;
+
+    titleEl.textContent = currentReportData.title;
+    headEl.innerHTML = `<tr>${currentReportData.headers.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr>`;
+    if (currentReportData.rows.length === 0) {
+      bodyEl.innerHTML = `<tr><td colspan="${currentReportData.headers.length || 1}" class="text-center text-muted py-4">Tidak ada data untuk laporan ini.</td></tr>`;
+    } else {
+      bodyEl.innerHTML = currentReportData.rows.map(row => `<tr>${row.map(c => `<td>${escapeHtml(String(c ?? ''))}</td>`).join('')}</tr>`).join('');
+    }
+  }
+
+  function exportFullBackupJSON() {
+    const payload = {
+      app: 'ASPEK IRIGASI BPLIP PALEMBANG',
+      exportedAt: new Date().toISOString(),
+      metaInfo,
+      rawColumns,
+      records: activeRecords
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `backup-aspek-irigasi-${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  async function importBackupJSON(file) {
+    if (!file) return;
+    if (settings.role !== 'ADMIN') {
+      showToast('Hanya ADMIN yang dapat memulihkan file backup.', 'danger');
+      return;
+    }
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      if (!Array.isArray(parsed.records)) throw new Error('Format file backup JSON tidak valid.');
+      activeRecords = parsed.records;
+      rawColumns = parsed.rawColumns || [];
+      metaInfo = parsed.metaInfo || metaInfo;
+      metaInfo.lastUpdated = new Date().toLocaleString('id-ID') + ' (Restore JSON)';
+
+      await StorageManager.saveActiveDataset({ records: activeRecords, rawColumns, metaInfo });
+      populateFilterDropdowns();
+      refreshAllViews();
+      showToast('Backup JSON berhasil dipulihkan!');
+    } catch (err) {
+      showToast('Gagal memulihkan backup: ' + err.message, 'danger');
+    }
+  }
+
+  async function init() {
+    applyRoleAccessControl();
+
+    // Navigation listeners
+    document.querySelectorAll('.sidebar-link').forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        switchSection(link.getAttribute('data-section'));
+      });
+    });
+
+    // Mobile sidebar toggle
+    document.getElementById('mobileMenuBtn')?.addEventListener('click', () => {
+      document.getElementById('sidebarMenu').classList.add('open');
+      document.getElementById('sidebarBackdrop').classList.add('show');
+    });
+    document.getElementById('sidebarBackdrop')?.addEventListener('click', () => {
+      document.getElementById('sidebarMenu').classList.remove('open');
+      document.getElementById('sidebarBackdrop').classList.remove('show');
+    });
+
+    // Excel file input & drag-drop
+    const dropzone = document.getElementById('excelDropzone');
+    const fileInput = document.getElementById('excelFileInput');
+    dropzone?.addEventListener('click', () => fileInput.click());
+    fileInput?.addEventListener('change', (e) => handleExcelFileSelected(e.target.files[0]));
+    dropzone?.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
+    dropzone?.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+    dropzone?.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('dragover');
+      if (e.dataTransfer.files.length > 0) handleExcelFileSelected(e.dataTransfer.files[0]);
+    });
+
+    document.getElementById('importSheetSelect')?.addEventListener('change', runPreviewForSelectedSheet);
+    document.getElementById('btnDownloadTemplate')?.addEventListener('click', () => ExcelImporter.generateTemplateWorkbook());
+    document.getElementById('btnOpenConfirmUpdate')?.addEventListener('click', openConfirmUpdateModal);
+    document.getElementById('btnCancelPreview')?.addEventListener('click', () => {
+      pendingWorkbook = null;
+      pendingValidation = null;
+      document.getElementById('excelPreviewPanel').classList.add('d-none');
+    });
+    document.getElementById('btnConfirmExecuteUpdate')?.addEventListener('click', executeConfirmedUpdate);
+
+    // Filter listeners (disinkronkan otomatis ke seluruh dropdown filter di semua menu)
+    const syncAllFilterControls = (key, val, sourceEl = null) => {
+      FilterManager.state[key] = val;
+      document.querySelectorAll(`[data-filter-key="${key}"]`).forEach(other => {
+        if (other !== sourceEl) other.value = val;
+      });
+      const legacyMap = {
+        tahun: 'filterTahun',
+        jenis: 'filterJenis',
+        provinsi: 'filterProvinsi',
+        kabupaten: 'filterKabupaten',
+        kecamatan: 'filterKecamatan',
+        desa: 'filterDesa'
+      };
+      const legEl = document.getElementById(legacyMap[key]);
+      if (legEl && legEl !== sourceEl) legEl.value = val;
+    };
+
+    const bindFilter = (id, key) => {
+      document.getElementById(id)?.addEventListener('change', (e) => {
+        syncAllFilterControls(key, e.target.value, e.target);
+        refreshAllViews();
+      });
+    };
+    bindFilter('filterTahun', 'tahun');
+    bindFilter('filterJenis', 'jenis');
+    bindFilter('filterProvinsi', 'provinsi');
+    bindFilter('filterKabupaten', 'kabupaten');
+    bindFilter('filterKecamatan', 'kecamatan');
+    bindFilter('filterDesa', 'desa');
+
+    document.querySelectorAll('[data-filter-key]').forEach(sel => {
+      sel.addEventListener('change', (e) => {
+        const key = e.target.getAttribute('data-filter-key');
+        syncAllFilterControls(key, e.target.value, e.target);
+        refreshAllViews();
+      });
+    });
+
+    const resetAllFiltersHandler = () => {
+      FilterManager.reset();
+      settings.activeYear = 'SEMUA';
+      StorageManager.saveSettings(settings);
+      ['filterTahun', 'filterJenis', 'filterProvinsi', 'filterKabupaten', 'filterKecamatan', 'filterDesa'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      document.querySelectorAll('[data-filter-key]').forEach(sel => {
+        sel.value = '';
+      });
+      const hy = document.getElementById('headerYearSelect');
+      if (hy) hy.value = 'SEMUA';
+      refreshAllViews();
+    };
+
+    document.getElementById('btnResetFilters')?.addEventListener('click', resetAllFiltersHandler);
+    document.querySelectorAll('.btn-reset-all-filters').forEach(btn => {
+      btn.addEventListener('click', resetAllFiltersHandler);
+    });
+
+    document.getElementById('headerYearSelect')?.addEventListener('change', (e) => {
+      settings.activeYear = e.target.value;
+      StorageManager.saveSettings(settings);
+      refreshAllViews();
+    });
+
+    document.getElementById('rekapGroupSelect')?.addEventListener('change', () => {
+      const filtered = getFilteredRecords();
+      TableManager.renderRekapitulasi(filtered, document.getElementById('rekapGroupSelect').value);
+    });
+
+    // Exports
+    document.getElementById('btnExportDataExcel')?.addEventListener('click', () => {
+      ReportManager.exportRecordsToExcel(getFilteredRecords(), rawColumns, 'data-kegiatan-irigasi.xlsx');
+    });
+    document.getElementById('btnExportDataPDF')?.addEventListener('click', () => {
+      const rep = ReportManager.buildReportData('ALL', getFilteredRecords());
+      ReportManager.exportTableToPDF(rep.title, rep.headers, rep.rows, 'data-kegiatan-irigasi.pdf');
+    });
+    document.getElementById('btnExportDQExcel')?.addEventListener('click', () => {
+      const invalidRows = getFilteredRecords().filter(r => !r._isValid).map(r => ({
+        Baris_Excel: r._rowNum,
+        Kode_Kegiatan: r.kode_kegiatan,
+        Nama_Kegiatan: r.nama_kegiatan,
+        Kabupaten_Kota: r.kabupaten_kota,
+        Masalah_Validasi: (r._issues || []).join('; ')
+      }));
+      ReportManager.exportRecordsToExcel(invalidRows, ['Baris_Excel', 'Kode_Kegiatan', 'Nama_Kegiatan', 'Kabupaten_Kota', 'Masalah_Validasi'], 'daftar-kesalahan-validasi.xlsx');
+    });
+
+    // Reports
+    document.getElementById('reportTypeSelect')?.addEventListener('change', generateReportPreview);
+    document.getElementById('btnReportPDF')?.addEventListener('click', () => {
+      ReportManager.exportTableToPDF(currentReportData.title, currentReportData.headers, currentReportData.rows);
+    });
+    document.getElementById('btnReportExcel')?.addEventListener('click', () => {
+      const rowsObj = currentReportData.rows.map(r => {
+        const o = {};
+        currentReportData.headers.forEach((h, i) => o[h] = r[i]);
+        return o;
+      });
+      ReportManager.exportRecordsToExcel(rowsObj, currentReportData.headers, 'laporan-aspek-irigasi.xlsx');
+    });
+
+    // Manual progress input
+    document.getElementById('progSelectKode')?.addEventListener('change', (e) => {
+      const rec = activeRecords.find(r => String(r._key) === String(e.target.value));
+      if (rec) {
+        document.getElementById('progInfoTarget').textContent = `${formatNum(rec.target_fisik)} ${rec.satuan || ''}`;
+        document.getElementById('progInputRealisasi').value = rec.realisasi_fisik ?? '';
+        document.getElementById('progInputAnggaran').value = rec.nilai_realisasi_anggaran ?? '';
+        document.getElementById('progInputStatus').value = rec.status_kegiatan || 'Berjalan';
+        document.getElementById('progInputKet').value = rec.keterangan || '';
+      }
+    });
+    document.getElementById('formInputProgres')?.addEventListener('submit', handleManualProgressUpdate);
+
+    // Settings & Backup
+    document.getElementById('btnSaveSettings')?.addEventListener('click', () => {
+      settings.role = document.getElementById('settingRoleSelect').value;
+      settings.userName = document.getElementById('settingUserName').value.trim() || 'Pengguna BPLIP';
+      StorageManager.saveSettings(settings);
+      applyRoleAccessControl();
+      showToast('Pengaturan pengguna & hak akses disimpan.');
+    });
+
+    document.getElementById('btnBackupJSON')?.addEventListener('click', exportFullBackupJSON);
+    document.getElementById('inputRestoreJSON')?.addEventListener('change', (e) => importBackupJSON(e.target.files[0]));
+    document.getElementById('btnResetAllDB')?.addEventListener('click', async () => {
+      if (settings.role !== 'ADMIN') return;
+      if (!confirm('Hapus seluruh data aktif dan riwayat dari IndexedDB browser ini?')) return;
+      await StorageManager.clearAllData();
+      activeRecords = [];
+      rawColumns = [];
+      metaInfo = {
+        fileName: 'Belum ada file Excel diunggah',
+        lastUpdated: '-',
+        sheetCount: 0,
+        totalRows: 0,
+        validRows: 0,
+        invalidRows: 0,
+        status: 'Menunggu Unggahan Excel'
+      };
+      populateFilterDropdowns();
+      refreshAllViews();
+      await renderHistoryTable();
+      showToast('Seluruh penyimpanan lokal telah dibersihkan.');
+    });
+
+    // Load persisted dataset from IndexedDB
+    try {
+      const saved = await StorageManager.getActiveDataset();
+      if (saved && Array.isArray(saved.records)) {
+        activeRecords = saved.records;
+        rawColumns = saved.rawColumns || [];
+        metaInfo = saved.metaInfo || metaInfo;
+      }
+    } catch (err) {
+      console.error('IndexedDB load error:', err);
+    }
+
+    populateFilterDropdowns();
+    refreshAllViews();
+    await renderHistoryTable();
+  }
+
+  return {
+    init,
+    switchSection,
+    showActivityDetail,
+    restoreFromSnapshot
+  };
+})();
+
+document.addEventListener('DOMContentLoaded', () => App.init());
+
+</script>
+</body>
+</html>
